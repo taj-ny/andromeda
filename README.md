@@ -16,7 +16,7 @@ Features:
 
 # Extension templates
 - Plugin - WIP
-- [Script](https://github.com/taj-ny/AndromedaScriptTemplate)
+- [Script](https://codeberg.org/taj_ny/andromeda-script-template)
 
 # Used by
-- [InputActions²](https://github.com/taj-ny/InputActions2)
+- [InputActions²](https://codeberg.org/taj_ny/inputactions2)

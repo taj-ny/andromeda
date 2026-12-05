@@ -58,7 +58,7 @@ target_sources(Andromeda
         src/scripts/JsLoadedExtension.cpp
         src/scripts/ScriptPreInitEvent.cpp
         src/Engine.cpp
-        src/JSException.cpp
+        src/JsException.cpp
     PUBLIC
         FILE_SET public_headers
         TYPE HEADERS
@@ -86,7 +86,7 @@ target_sources(Andromeda
             include/andromeda/plugins/PluginUnloadEvent.h
             include/andromeda/promises/Promises.h
             include/andromeda/Engine.h
-            include/andromeda/JSException.h
+            include/andromeda/JsException.h
 )
 target_include_directories(Andromeda
     PRIVATE

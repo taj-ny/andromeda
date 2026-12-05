@@ -1,9 +1,9 @@
-#include <andromeda/JSException.h>
+#include <andromeda/JsException.h>
 
 namespace Andromeda
 {
 
-JSException::JSException(QJSValue value)
+JsException::JsException(QJSValue value)
     : m_value(std::move(value))
 {
     const auto name = m_value.property("name").toString();
@@ -13,7 +13,7 @@ JSException::JSException(QJSValue value)
     m_message = QString("%1: %2\n    %3").arg(name, message, stackTrace).toStdString();
 }
 
-const char *JSException::what() const noexcept
+const char *JsException::what() const noexcept
 {
     return m_message.c_str();
 }

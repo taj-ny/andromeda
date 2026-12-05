@@ -7,9 +7,16 @@ Features:
   extension support for the consumer project
 - manual QFuture<T> <-> JS Promise conversion API
 
+# Dependencies
+- Extra CMake Modules
+- Qt 6 (enjoy the ~50 MiB of shared memory usage)
+    - Concurrent
+    - Core
+    - Qml
+
 # Extension templates
 - Plugin - WIP
 - [Script](https://github.com/taj-ny/AndromedaScriptTemplate)
 
 # Used by
-- [InputActions](https://github.com/taj-ny/InputActions2)
+- [InputActions²](https://github.com/taj-ny/InputActions2)

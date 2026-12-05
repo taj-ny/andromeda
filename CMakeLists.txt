@@ -87,17 +87,17 @@ target_sources(Andromeda
             include/andromeda/JSException.h
 )
 target_include_directories(Andromeda
-    PRIVATE src
+    PRIVATE
+        src
 )
 
-target_link_libraries(Andromeda PUBLIC
-    Qt6::Core
-    Qt6::Qml
+target_link_libraries(Andromeda
+    PUBLIC
+        Qt6::Core
+        Qt6::Qml
+    PRIVATE
+        Qt6::Concurrent
 )
-target_link_libraries(Andromeda PRIVATE
-    Qt6::Concurrent
-)
-
 generate_export_header(Andromeda
     BASE_NAME ANDROMEDA
     EXPORT_FILE_NAME ${CMAKE_CURRENT_BINARY_DIR}/include/andromeda/andromeda_export.h
@@ -135,13 +135,14 @@ install(EXPORT AndromedaTargets
     FILE AndromedaTargets.cmake
     NAMESPACE Andromeda::
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Andromeda
-    COMPONENT Development)
+    COMPONENT Development
+)
 
 configure_package_config_file(
     cmake/AndromedaConfig.cmake.in
     ${CMAKE_CURRENT_BINARY_DIR}/AndromedaConfig.cmake
-    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Andromeda)
-
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/Andromeda
+)
 write_basic_package_version_file(
     ${CMAKE_CURRENT_BINARY_DIR}/AndromedaConfigVersion.cmake
     VERSION ${PROJECT_VERSION}

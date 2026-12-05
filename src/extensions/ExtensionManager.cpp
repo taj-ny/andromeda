@@ -249,7 +249,7 @@ QFuture<void> ExtensionManager::executePreInitPhase()
     executor.setupPluginPhase<Plugin, &Plugin::preInit, PluginPreInitEvent>([loadedExtensions](auto &plugin, auto &instance) {
         return std::make_unique<PluginPreInitEvent>(loadedExtensions);
     });
-    executor.setupScriptPhase<ScriptPreInitEvent>("preInit", [this, loadedExtensions](auto &script) {
+    executor.setupScriptPhase<ScriptPreInitEvent>([this, loadedExtensions](auto &script) {
         return std::make_unique<ScriptPreInitEvent>(std::make_unique<PluginPreInitEvent>(loadedExtensions), m_engine);
     });
 
@@ -263,7 +263,7 @@ QFuture<void> ExtensionManager::executeInitPhase()
     executor.setupPluginPhase<Plugin, &Plugin::init, PluginInitEvent>([](auto &plugin, auto &instance) {
         return std::make_unique<PluginInitEvent>();
     });
-    executor.setupScriptPhase("init");
+    executor.setupScriptPhase();
 
     return executor.execute();
 }
@@ -290,7 +290,6 @@ QFuture<void> ExtensionManager::executeRuntimeInitPhase()
         });
 
     executor.setupScriptPhase<RuntimeScriptInitEvent>(
-        "runtimeInit",
         [this](auto &script) {
             return std::make_unique<RuntimeScriptInitEvent>(m_engine);
         },
@@ -316,7 +315,7 @@ QFuture<void> ExtensionManager::executePostInitPhase()
     executor.setupPluginPhase<Plugin, &Plugin::postInit, PluginPostInitEvent>([](auto &plugin, auto &instance) {
         return std::make_unique<PluginPostInitEvent>();
     });
-    executor.setupScriptPhase("postInit");
+    executor.setupScriptPhase();
 
     return executor.execute();
 }
@@ -328,7 +327,7 @@ QFuture<void> ExtensionManager::executeUnloadPhase()
     executor.setupPluginPhase<Plugin, &Plugin::unload, PluginUnloadEvent>([](auto &plugin, auto &instance) {
         return std::make_unique<PluginUnloadEvent>();
     });
-    executor.setupScriptPhase("unload");
+    executor.setupScriptPhase();
 
     return executor.execute();
 }

@@ -57,13 +57,13 @@ public:
         };
     }
 
-    void setupScriptPhase(QString functionName) { m_scriptFunctionName = std::move(functionName); }
+    void setupScriptPhase() { m_scriptPhaseEnabled = true; }
 
     template<typename TScriptEvent>
         requires(std::is_base_of_v<QObject, TScriptEvent>)
-    void setupScriptPhase(QString functionName, std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory)
+    void setupScriptPhase(std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory)
     {
-        setupScriptPhase(std::move(functionName));
+        setupScriptPhase();
         m_scriptEventFactory = [factory = std::move(factory)](auto &script) -> std::shared_ptr<QObject> {
             return factory(script);
         };
@@ -71,10 +71,10 @@ public:
 
     template<typename TScriptEvent>
         requires(std::is_base_of_v<QObject, TScriptEvent>)
-    void setupScriptPhase(QString functionName, std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory,
+    void setupScriptPhase(std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory,
                           std::function<QFuture<void>(LoadedScriptExtension &script, TScriptEvent &event)> postInvocationHandler)
     {
-        setupScriptPhase(std::move(functionName), std::move(factory));
+        setupScriptPhase(std::move(factory));
         m_scriptPostInvocationHandler = [postInvocationHandler = std::move(postInvocationHandler)](auto &script, auto *event) {
             return postInvocationHandler(script, *static_cast<TScriptEvent *>(event));
         };
@@ -82,10 +82,10 @@ public:
 
     template<typename TScriptEvent>
         requires(std::is_base_of_v<QObject, TScriptEvent>)
-    void setupScriptPhase(QString functionName, std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory,
+    void setupScriptPhase(std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory,
                           std::function<void(LoadedScriptExtension &script, TScriptEvent &event)> postInvocationHandler)
     {
-        setupScriptPhase(std::move(functionName), std::move(factory));
+        setupScriptPhase(std::move(factory));
         m_scriptPostInvocationHandler = [postInvocationHandler = std::move(postInvocationHandler)](auto &script, auto *event) {
             postInvocationHandler(script, *static_cast<TScriptEvent *>(event));
             return QtFuture::makeReadyVoidFuture();
@@ -125,14 +125,14 @@ public:
             }
         }
 
-        if (!m_scriptFunctionName.isEmpty()) {
+        if (m_scriptPhaseEnabled) {
             for (auto *extension : m_extensionManager.loadedExtensions()) {
                 auto *script = dynamic_cast<LoadedScriptExtension *>(extension);
                 if (!script) {
                     continue;
                 }
 
-                const auto function = script->instance().property(m_scriptFunctionName);
+                const auto function = script->instance().property(m_name);
                 if (!function.isCallable()) {
                     continue;
                 }
@@ -193,7 +193,7 @@ private:
     std::function<QFuture<void>(QObject &instance, void *event)> m_pluginFunctionCaller;
     std::function<QFuture<void>(LoadedPluginExtension &plugin, QObject &instance, void *event)> m_pluginPostInvocationHandler;
 
-    QString m_scriptFunctionName;
+    bool m_scriptPhaseEnabled{};
     std::function<std::shared_ptr<QObject>(LoadedScriptExtension &script)> m_scriptEventFactory;
     std::function<QFuture<void>(LoadedScriptExtension &script, void *event)> m_scriptPostInvocationHandler;
 };

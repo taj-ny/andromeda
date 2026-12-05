@@ -1,8 +1,9 @@
 #pragma once
 
+#include <QString>
 #include <QtClassHelperMacros>
 #include <andromeda/andromeda_export.h>
-#include <vector>
+#include <map>
 
 namespace Andromeda
 {
@@ -14,12 +15,15 @@ class ANDROMEDA_EXPORT PluginPreInitEvent
 public:
     PluginPreInitEvent(std::vector<LoadedExtension *> loadedExtensions);
 
-    const std::vector<LoadedExtension *> &loadedExtensions() { return m_loadedExtensions; }
+    /**
+     * Key - extension ID
+     */
+    const std::map<QString, LoadedExtension *> &loadedExtensions() { return m_loadedExtensions; }
 
 private:
     Q_DISABLE_COPY_MOVE(PluginPreInitEvent)
 
-    std::vector<LoadedExtension *> m_loadedExtensions;
+    std::map<QString, LoadedExtension *> m_loadedExtensions;
 };
 
 }

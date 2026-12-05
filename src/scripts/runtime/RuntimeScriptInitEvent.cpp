@@ -9,11 +9,11 @@ RuntimeScriptInitEvent::RuntimeScriptInitEvent(Engine &engine)
 {
 }
 
-// void RuntimeScriptInitEvent::addModule(const QString &name, QJSValue value)
-// {
-//     auto module = std::make_unique<QJSValueBuiltinModule>(name);
-//     module->setValue(std::move(value));
-//     m_parent.builtinModules().push_back(std::move(module));
-// }
+void RuntimeScriptInitEvent::addBuiltinModule(QString name, QJSValue value)
+{
+    auto module = std::make_unique<QJSValueBuiltinModule>(name);
+    module->setValue(std::move(value));
+    m_parent.builtinModules().push_back(std::move(module));
+}
 
 }

@@ -18,6 +18,8 @@ public:
 
     RuntimePluginInitEvent &parent() { return m_parent; }
 
+    Q_INVOKABLE void addBuiltinModule(QString name, QJSValue value);
+
 private:
     RuntimePluginInitEvent m_parent;
 };

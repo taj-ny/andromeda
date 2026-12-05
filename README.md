@@ -7,5 +7,9 @@ Features:
   extension support for the consumer project
 - manual QFuture<T> <-> JS Promise conversion API
 
+# Extension templates
+- Plugin - WIP
+- [Script](https://github.com/taj-ny/AndromedaScriptTemplate)
+
 # Used by
-- [InputActions2](https://github.com/taj-ny/InputActions2)
+- [InputActions](https://github.com/taj-ny/InputActions2)

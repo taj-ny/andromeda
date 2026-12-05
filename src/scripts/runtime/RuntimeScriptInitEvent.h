@@ -2,26 +2,27 @@
 
 #include <QJSValue>
 #include <QObject>
-#include <andromeda/plugins/runtime/RuntimePluginInitEvent.h>
 
 namespace Andromeda
 {
 
+class BuiltinModule;
 class Engine;
 
 class RuntimeScriptInitEvent : public QObject
 {
     Q_OBJECT
 
+    Q_PROPERTY(QJSValue builtinModules READ jsBuiltinModules)
+
 public:
     RuntimeScriptInitEvent(Engine &engine);
 
-    RuntimePluginInitEvent &parent() { return m_parent; }
-
-    Q_INVOKABLE void addBuiltinModule(QString name, QJSValue value);
+    QJSValue &jsBuiltinModules() { return m_builtinModules; }
+    std::vector<std::unique_ptr<BuiltinModule>> builtinModules();
 
 private:
-    RuntimePluginInitEvent m_parent;
+    QJSValue m_builtinModules;
 };
 
 }

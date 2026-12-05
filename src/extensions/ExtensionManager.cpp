@@ -295,7 +295,7 @@ QFuture<void> ExtensionManager::executeRuntimeInitPhase()
             return std::make_unique<RuntimeScriptInitEvent>(m_engine);
         },
         [this, modules](auto &script, auto &event) {
-            for (auto &module : event.parent().builtinModules()) {
+            for (auto &module : event.builtinModules()) {
                 const auto &name = module->name();
                 if (modules->contains(name)) {
                     throw std::runtime_error(QString("Module '%1' has already been registered by extension '%2'.").arg(name, (*modules)[name]).toStdString());

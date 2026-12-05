@@ -12,6 +12,10 @@ class ANDROMEDA_EXPORT QJSValueBuiltinModule : public BuiltinModule
 {
 public:
     QJSValueBuiltinModule(QString name);
+    /**
+     * @param value See setValue().
+     */
+    QJSValueBuiltinModule(QString name, QJSValue value);
 
     /**
      * Sets the module that will be registered. If not called, an empty object will be registered.

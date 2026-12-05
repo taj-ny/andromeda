@@ -9,6 +9,12 @@ QJSValueBuiltinModule::QJSValueBuiltinModule(QString name)
 {
 }
 
+QJSValueBuiltinModule::QJSValueBuiltinModule(QString name, QJSValue value)
+    : BuiltinModule(std::move(name))
+    , m_value(std::move(value))
+{
+}
+
 void QJSValueBuiltinModule::registerAndInitialize(Engine &engine)
 {
     auto object = m_value.value_or(engine.qtEngine().newObject());

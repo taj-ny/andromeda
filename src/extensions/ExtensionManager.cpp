@@ -1,3 +1,4 @@
+#include "scripts/ScriptPreInitEvent.h"
 #include "scripts/runtime/RuntimeScriptInitEvent.h"
 #include <QDir>
 #include <QFileInfo>
@@ -248,7 +249,9 @@ QFuture<void> ExtensionManager::executePreInitPhase()
     executor.setupPluginPhase<Plugin, &Plugin::preInit, PluginPreInitEvent>([loadedExtensions](auto &plugin, auto &instance) {
         return std::make_unique<PluginPreInitEvent>(loadedExtensions);
     });
-    executor.setupScriptPhase("preInit");
+    executor.setupScriptPhase<ScriptPreInitEvent>("preInit", [this, loadedExtensions](auto &script) {
+        return std::make_unique<ScriptPreInitEvent>(std::make_unique<PluginPreInitEvent>(loadedExtensions), m_engine);
+    });
 
     return executor.execute();
 }

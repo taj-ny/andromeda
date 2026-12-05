@@ -1,3 +1,4 @@
+#include <QJSEngine>
 #include <andromeda/extensions/LoadedPluginExtension.h>
 
 namespace Andromeda
@@ -8,6 +9,7 @@ LoadedPluginExtension::LoadedPluginExtension(ExtensionMetadata metadata, std::un
     , m_instance(std::move(instance))
     , m_loader(std::move(loader))
 {
+    QJSEngine::setObjectOwnership(instance.get(), QJSEngine::CppOwnership);
 }
 
 LoadedPluginExtension::~LoadedPluginExtension()

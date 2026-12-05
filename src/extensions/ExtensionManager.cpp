@@ -1,5 +1,3 @@
-#include <andromeda/extensions/ExtensionDependency.h>
-#include <andromeda/extensions/InstalledExtension.h>
 #include "scripts/runtime/RuntimeScriptInitEvent.h"
 #include <QDir>
 #include <QFileInfo>
@@ -8,10 +6,12 @@
 #include <QtEnvironmentVariables>
 #include <andromeda/Engine.h>
 #include <andromeda/JSException.h>
+#include <andromeda/extensions/ExtensionDependency.h>
 #include <andromeda/extensions/ExtensionLifecyclePhaseException.h>
 #include <andromeda/extensions/ExtensionLifecyclePhaseExecutor.h>
 #include <andromeda/extensions/ExtensionManager.h>
 #include <andromeda/extensions/ExtensionMetadata.h>
+#include <andromeda/extensions/InstalledExtension.h>
 #include <andromeda/extensions/LoadedPluginExtension.h>
 #include <andromeda/extensions/LoadedScriptExtension.h>
 #include <andromeda/modules/BuiltinModule.h>
@@ -47,10 +47,10 @@ QFuture<void> ExtensionManager::executeLoadPhase()
         for (const auto &installedExtension : installedExtensions) {
             allExtensions.push_back(installedExtension.metadata());
         }
-        for (const auto &plugin : m_loadedPlugins) {
+        for (const auto &plugin : m_builtinPlugins) {
             allExtensions.push_back(plugin->metadata());
         }
-        for (const auto &script : m_loadedScripts) {
+        for (const auto &script : m_builtinScripts) {
             allExtensions.push_back(script.metadata());
         }
         for (const auto &dummyExtension : m_dummyExtensions) {
@@ -193,16 +193,19 @@ void ExtensionManager::addDependency(ExtensionDependency dependency)
 
 void ExtensionManager::addBuiltinExtension(ExtensionMetadata metadata)
 {
+    metadata.setBuiltin(true);
     m_dummyExtensions.push_back(std::move(metadata));
 }
 
 void ExtensionManager::addBuiltinExtension(ExtensionMetadata metadata, QJSValue instance)
 {
+    metadata.setBuiltin(true);
     m_builtinScripts.emplace_back(std::move(metadata), std::move(instance));
 }
 
 void ExtensionManager::addBuiltinExtension(ExtensionMetadata metadata, std::unique_ptr<QObject> instance)
 {
+    metadata.setBuiltin(true);
     m_builtinPlugins.push_back(std::make_unique<LoadedPluginExtension>(std::move(metadata), std::move(instance), nullptr));
 }
 
@@ -239,41 +242,39 @@ QFuture<std::vector<InstalledExtension>> ExtensionManager::findInstalledExtensio
 
 QFuture<void> ExtensionManager::executePreInitPhase()
 {
-    ExtensionLifecyclePhaseExecutor<Plugin, &Plugin::preInit, PluginPreInitEvent> executor("preInit", *this, m_engine);
+    ExtensionLifecyclePhaseExecutor executor("preInit", *this, m_engine);
     std::vector<LoadedExtension *> loadedExtensions = this->loadedExtensions();
 
-    executor.setupPlugin([loadedExtensions](auto &extension, auto &instance) {
+    executor.setupPluginPhase<Plugin, &Plugin::preInit, PluginPreInitEvent>([loadedExtensions](auto &plugin, auto &instance) {
         return std::make_unique<PluginPreInitEvent>(loadedExtensions);
     });
-    executor.setupScript("preInit");
+    executor.setupScriptPhase("preInit");
 
     return executor.execute();
 }
 
 QFuture<void> ExtensionManager::executeInitPhase()
 {
-    ExtensionLifecyclePhaseExecutor<Plugin, &Plugin::init, PluginInitEvent> executor("init", *this, m_engine);
+    ExtensionLifecyclePhaseExecutor executor("init", *this, m_engine);
 
-    executor.setupPlugin([](auto &extension, auto &instance) {
+    executor.setupPluginPhase<Plugin, &Plugin::init, PluginInitEvent>([](auto &plugin, auto &instance) {
         return std::make_unique<PluginInitEvent>();
     });
-    executor.setupScript("init");
+    executor.setupScriptPhase("init");
 
     return executor.execute();
 }
 
 QFuture<void> ExtensionManager::executeRuntimeInitPhase()
 {
-    ExtensionLifecyclePhaseExecutor<RuntimePlugin, &RuntimePlugin::runtimeInit, RuntimePluginInitEvent, RuntimeScriptInitEvent> executor("runtimeInit",
-                                                                                                                                         *this,
-                                                                                                                                         m_engine);
+    ExtensionLifecyclePhaseExecutor executor("runtimeInit", *this, m_engine);
     auto modules = std::make_shared<std::map<QString, QString>>(); // <extension id, module name>
 
-    executor.setupPlugin(
+    executor.setupPluginPhase<RuntimePlugin, &RuntimePlugin::runtimeInit, RuntimePluginInitEvent>(
         [this](auto &plugin, auto &instance) {
             return std::make_unique<RuntimePluginInitEvent>(m_engine);
         },
-        [this, modules](auto &event, auto &plugin, auto &instance) {
+        [this, modules](auto &plugin, auto &instance, auto &event) {
             for (auto &module : event.builtinModules()) {
                 const auto &name = module->name();
                 if (modules->contains(name)) {
@@ -285,12 +286,12 @@ QFuture<void> ExtensionManager::executeRuntimeInitPhase()
             };
         });
 
-    executor.setupScript(
+    executor.setupScriptPhase<RuntimeScriptInitEvent>(
         "runtimeInit",
-        [this](auto &extension) {
+        [this](auto &script) {
             return std::make_unique<RuntimeScriptInitEvent>(m_engine);
         },
-        [this, modules](auto &event, auto &script) {
+        [this, modules](auto &script, auto &event) {
             for (auto &module : event.parent().builtinModules()) {
                 const auto &name = module->name();
                 if (modules->contains(name)) {
@@ -307,26 +308,26 @@ QFuture<void> ExtensionManager::executeRuntimeInitPhase()
 
 QFuture<void> ExtensionManager::executePostInitPhase()
 {
-    ExtensionLifecyclePhaseExecutor<Plugin, &Plugin::postInit, PluginPostInitEvent> executor("postInit", *this, m_engine);
+    ExtensionLifecyclePhaseExecutor executor("postInit", *this, m_engine);
 
-    executor.setupPlugin([](auto &extension, auto &instance) {
+    executor.setupPluginPhase<Plugin, &Plugin::postInit, PluginPostInitEvent>([](auto &plugin, auto &instance) {
         return std::make_unique<PluginPostInitEvent>();
     });
-    executor.setupScript("postInit");
+    executor.setupScriptPhase("postInit");
 
     return executor.execute();
 }
 
 QFuture<void> ExtensionManager::executeUnloadPhase()
 {
-    ExtensionLifecyclePhaseExecutor<Plugin, &Plugin::unload, PluginUnloadEvent> executor("unload", *this, m_engine);
+    ExtensionLifecyclePhaseExecutor executor("unload", *this, m_engine);
 
-    executor.setupPlugin([](auto &extension, auto &instance) {
+    executor.setupPluginPhase<Plugin, &Plugin::unload, PluginUnloadEvent>([](auto &plugin, auto &instance) {
         return std::make_unique<PluginUnloadEvent>();
     });
-    executor.setupScript("unload");
+    executor.setupScriptPhase("unload");
 
-    return executor.execute(false);
+    return executor.execute();
 }
 
 std::vector<LoadedExtension *> ExtensionManager::loadedExtensions()

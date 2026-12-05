@@ -36,7 +36,7 @@ public:
 
 private:
     QString m_id;
-    bool m_builtin;
+    bool m_builtin{};
     QString m_packagePath;
     QString m_file;
     std::vector<ExtensionDependency> m_dependencies;

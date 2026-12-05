@@ -1,5 +1,5 @@
 # Andromeda
-C++/JavaScript Extension API and other simple quality of life improvements for QJSEngine.
+C++/JavaScript extension API and other simple quality of life improvements for QJSEngine.
 
 Features:
 - extensions can register built-in JS modules

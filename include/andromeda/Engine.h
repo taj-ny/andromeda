@@ -24,9 +24,9 @@ public:
     Engine();
     ~Engine() override;
 
-    void registerBuiltinModule(QString name, std::unique_ptr<BuiltinModule> module);
+    void registerBuiltinModule(std::unique_ptr<BuiltinModule> module);
 
-    Q_INVOKABLE QJSValue importModule(QString module);
+    QJSValue importModule(QString module);
 
     /**
      * Same as QJSEngine::evaluate but with error logging.

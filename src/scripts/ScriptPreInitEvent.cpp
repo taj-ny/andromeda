@@ -14,4 +14,9 @@ ScriptPreInitEvent::ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> paren
 
 ScriptPreInitEvent::~ScriptPreInitEvent() = default;
 
+QString ScriptPreInitEvent::extensionPackagePath() const
+{
+    return m_parent->extensionPackagePath();
+}
+
 }

@@ -13,8 +13,9 @@ class LoadedExtension;
 class ANDROMEDA_EXPORT PluginPreInitEvent
 {
 public:
-    PluginPreInitEvent(std::vector<LoadedExtension *> loadedExtensions);
+    PluginPreInitEvent(QString extensionPackagePath, std::vector<LoadedExtension *> loadedExtensions);
 
+    QString extensionPackagePath() const { return m_extensionPackagePath; }
     /**
      * Key - extension ID
      */
@@ -23,6 +24,7 @@ public:
 private:
     Q_DISABLE_COPY_MOVE(PluginPreInitEvent)
 
+    QString m_extensionPackagePath;
     std::map<QString, LoadedExtension *> m_loadedExtensions;
 };
 

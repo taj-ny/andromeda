@@ -247,10 +247,10 @@ QFuture<void> ExtensionManager::executePreInitPhase()
     std::vector<LoadedExtension *> loadedExtensions = this->loadedExtensions();
 
     executor.setupPluginPhase<Plugin, &Plugin::preInit, PluginPreInitEvent>([loadedExtensions](auto &plugin, auto &instance) {
-        return std::make_unique<PluginPreInitEvent>(loadedExtensions);
+        return std::make_unique<PluginPreInitEvent>(plugin.metadata().packagePath(), loadedExtensions);
     });
     executor.setupScriptPhase<ScriptPreInitEvent>([this, loadedExtensions](auto &script) {
-        return std::make_unique<ScriptPreInitEvent>(std::make_unique<PluginPreInitEvent>(loadedExtensions), m_engine);
+        return std::make_unique<ScriptPreInitEvent>(std::make_unique<PluginPreInitEvent>(script.metadata().packagePath(), loadedExtensions), m_engine);
     });
 
     return executor.execute();
@@ -284,7 +284,7 @@ QFuture<void> ExtensionManager::executeRuntimeInitPhase()
                     throw std::runtime_error(QString("Module '%1' has already been registered by extension '%2'.").arg(name, (*modules)[name]).toStdString());
                 }
 
-                m_engine.registerBuiltinModule(name, std::move(module));
+                m_engine.registerBuiltinModule(std::move(module));
                 (*modules)[name] = plugin.metadata().id();
             };
         });
@@ -300,7 +300,7 @@ QFuture<void> ExtensionManager::executeRuntimeInitPhase()
                     throw std::runtime_error(QString("Module '%1' has already been registered by extension '%2'.").arg(name, (*modules)[name]).toStdString());
                 }
 
-                m_engine.registerBuiltinModule(name, std::move(module));
+                m_engine.registerBuiltinModule(std::move(module));
                 (*modules)[name] = script.metadata().id();
             }
         });

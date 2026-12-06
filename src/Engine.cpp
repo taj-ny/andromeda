@@ -1,3 +1,4 @@
+#include "modules/AndromedaModule.h"
 #include <QTimer>
 #include <andromeda/Engine.h>
 #include <andromeda/modules/BuiltinModule.h>
@@ -12,13 +13,6 @@ Engine::Engine()
 
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     const auto self = m_engine.newQObject(this);
-
-    const auto initFunc = evaluate(R"(
-        self => {
-            require = self.importModule;
-        }
-    )");
-    call(initFunc, {self});
 
     // TODO Maybe perform the unhandled promise check after garbage collection if possible
     const auto patchPromiseFunc = m_engine.evaluate(R"(
@@ -54,6 +48,8 @@ Engine::Engine()
         }
     )");
     call(patchPromiseFunc, {self});
+
+    registerBuiltinModule(std::make_unique<AndromedaModule>(*this));
 }
 
 Engine::~Engine()
@@ -75,7 +71,7 @@ QJSValue Engine::importModule(QString module)
     return result;
 }
 
-void Engine::registerBuiltinModule(QString name, std::unique_ptr<BuiltinModule> module)
+void Engine::registerBuiltinModule(std::unique_ptr<BuiltinModule> module)
 {
     module->registerAndInitialize(*this);
     m_builtinModules[module->name()] = std::move(module);

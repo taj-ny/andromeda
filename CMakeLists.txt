@@ -47,6 +47,7 @@ target_sources(Andromeda
         src/extensions/LoadedExtension.cpp
         src/extensions/LoadedPluginExtension.cpp
         src/extensions/LoadedScriptExtension.cpp
+        src/modules/AndromedaModule.cpp
         src/modules/BuiltinModule.cpp
         src/modules/QJSValueBuiltinModule.cpp
         src/modules/QObjectBuiltinModule.cpp

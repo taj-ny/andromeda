@@ -26,6 +26,8 @@
  * export default new ExampleScript();
  */
 
+export function require(module: string): any;
+
 export interface Extension {
     /**
      * For C++ extensions, this is the QObject plugin instance. Methods annotated with Q_INVOKABLE as well as properties created with Q_PROPERTY can be
@@ -57,6 +59,10 @@ export interface Script {
 }
 
 export interface ScriptPreInitEvent {
+    /**
+     * Absolute path to the extension package for this script.
+     */
+    readonly extensionPackagePath: string;
     /**
      * Loaded extensions. Map keys are the IDs.
      */

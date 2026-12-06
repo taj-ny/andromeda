@@ -4,7 +4,8 @@
 namespace Andromeda
 {
 
-PluginPreInitEvent::PluginPreInitEvent(std::vector<LoadedExtension *> loadedExtensions)
+PluginPreInitEvent::PluginPreInitEvent(QString extensionPackagePath, std::vector<LoadedExtension *> loadedExtensions)
+    : m_extensionPackagePath(extensionPackagePath)
 {
     for (auto *extension : loadedExtensions) {
         m_loadedExtensions[extension->metadata().id()] = extension;

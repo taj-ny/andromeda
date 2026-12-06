@@ -9,13 +9,13 @@
 namespace Andromeda::Promises
 {
 
-bool isPromise(const QJSValue &value, Engine &engine)
+bool isPromise(QJSValue value, Engine &engine)
 {
     const auto isPromiseFunc = engine.evaluateOnce("x => x?.then != undefined");
     return engine.call(isPromiseFunc, {value}).toBool();
 }
 
-QFuture<QJSValue> valueToFutureImpl(const QJSValue &value, Engine &engine)
+QFuture<QJSValue> valueToFutureImpl(QJSValue value, Engine &engine)
 {
     if (!isPromise(value, engine)) {
         if (value.isError()) {
@@ -67,10 +67,10 @@ QJSValue futureToPromiseImpl(QFuture<QJSValue> future, Engine &engine)
     const auto promise = promiseFactoryFunc.call({functionHolder});
 
     future
-        .then([functionHolder](const QJSValue &value) {
+        .then([functionHolder](QJSValue value) {
             functionHolder.property("fulfill").call({value});
         })
-        .onFailed([functionHolder](const JsException &e) {
+        .onFailed([functionHolder](JsException e) {
             functionHolder.property("reject").call({e.value()});
         });
 

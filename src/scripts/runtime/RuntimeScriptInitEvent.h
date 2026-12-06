@@ -18,7 +18,7 @@ class RuntimeScriptInitEvent : public QObject
 public:
     RuntimeScriptInitEvent(Engine &engine);
 
-    QJSValue &jsBuiltinModules() { return m_builtinModules; }
+    QJSValue jsBuiltinModules() { return m_builtinModules; }
     std::vector<std::unique_ptr<BuiltinModule>> builtinModules();
 
 private:

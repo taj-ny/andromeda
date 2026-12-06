@@ -17,7 +17,7 @@ public:
     virtual void initialize(QJSValue &self);
     virtual void registerAndInitialize(Engine &engine) {}
 
-    const QString &name() const { return m_name; }
+    QString name() const { return m_name; }
     QJSValue value() { return m_value; }
 
 protected:

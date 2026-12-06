@@ -4,7 +4,7 @@ namespace Andromeda
 {
 
 ExtensionDependency::ExtensionDependency(QString id, bool optional)
-    : m_id(std::move(id))
+    : m_id(id)
     , m_optional(optional)
 {
 }

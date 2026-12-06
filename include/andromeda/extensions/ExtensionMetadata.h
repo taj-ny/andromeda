@@ -16,7 +16,7 @@ public:
 
     static ExtensionMetadata fromJson();
 
-    const QString &id() const { return m_id; }
+    QString id() const { return m_id; }
 
     /**
      * Whether the extension is built-in and not installed as an extension package. This is called automatically by ExtensionManager::addBuiltinExtension.
@@ -24,15 +24,15 @@ public:
     bool builtin() const { return m_builtin; }
     void setBuiltin(bool value) { m_builtin = value; }
 
-    const QString &packagePath() const { return m_packagePath; }
-    void setPackagePath(QString value) { m_packagePath = std::move(value); }
+    QString packagePath() const { return m_packagePath; }
+    void setPackagePath(QString value) { m_packagePath = value; }
 
     const QString &file() const { return m_file; }
-    void setFile(QString value) { m_file = std::move(value); }
+    void setFile(QString value) { m_file = value; }
 
-    std::vector<ExtensionDependency> &dependencies() { return m_dependencies; }
-    const std::vector<ExtensionDependency> &dependencies() const { return m_dependencies; }
-    void setDependencies(std::vector<ExtensionDependency> value) { m_dependencies = std::move(value); }
+    std::vector<ExtensionDependency> dependencies() const { return m_dependencies; }
+    std::vector<ExtensionDependency> &dependenciesRef() { return m_dependencies; }
+    void setDependencies(std::vector<ExtensionDependency> value) { m_dependencies = value; }
 
 private:
     QString m_id;

@@ -14,7 +14,7 @@ class ANDROMEDA_EXPORT LoadedExtension
 public:
     virtual ~LoadedExtension() = default;
 
-    const ExtensionMetadata &metadata() const { return m_metadata; }
+    ExtensionMetadata metadata() const { return m_metadata; }
 
 protected:
     LoadedExtension(ExtensionMetadata metadata);

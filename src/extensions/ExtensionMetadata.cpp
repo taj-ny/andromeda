@@ -5,7 +5,7 @@ namespace Andromeda
 {
 
 ExtensionMetadata::ExtensionMetadata(QString id)
-    : m_id(std::move(id))
+    : m_id(id)
 {
 }
 

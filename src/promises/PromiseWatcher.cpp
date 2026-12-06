@@ -5,7 +5,7 @@ namespace Andromeda
 {
 
 PromiseWatcher::PromiseWatcher(QJSValue promise, Engine &engine)
-    : m_promise(std::move(promise))
+    : m_promise(promise)
     , m_engine(engine)
 {
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
@@ -26,12 +26,12 @@ void PromiseWatcher::start()
     m_engine.call(initFunc, {m_promise, self});
 }
 
-void PromiseWatcher::onFulfilled(const QJSValue &value)
+void PromiseWatcher::onFulfilled(QJSValue value)
 {
     Q_EMIT fulfilled(value);
 }
 
-void PromiseWatcher::onRejected(const QJSValue &value)
+void PromiseWatcher::onRejected(QJSValue value)
 {
     Q_EMIT rejected(value);
 }

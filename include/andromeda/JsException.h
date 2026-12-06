@@ -11,7 +11,7 @@ class ANDROMEDA_EXPORT JsException : public std::exception
 public:
     JsException(QJSValue value);
 
-    const QJSValue &value() const { return m_value; }
+    QJSValue value() const { return m_value; }
 
     const char *what() const noexcept override;
 

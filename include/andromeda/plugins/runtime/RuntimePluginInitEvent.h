@@ -17,7 +17,7 @@ public:
 
     Engine &engine() const { return m_engine; }
 
-    std::vector<std::unique_ptr<BuiltinModule>> &builtinModules() { return m_builtinModules; }
+    std::vector<std::unique_ptr<BuiltinModule>> &builtinModulesRef() { return m_builtinModules; }
     void setBuiltinModules(std::vector<std::unique_ptr<BuiltinModule>> value);
 
 private:

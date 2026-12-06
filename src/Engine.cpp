@@ -61,7 +61,7 @@ Engine::~Engine()
     s_engines.erase(this);
 }
 
-QJSValue Engine::importModule(const QString &module)
+QJSValue Engine::importModule(QString module)
 {
     if (m_builtinModules.contains(module)) {
         return m_builtinModules[module]->value();
@@ -75,13 +75,13 @@ QJSValue Engine::importModule(const QString &module)
     return result;
 }
 
-void Engine::registerBuiltinModule(const QString &name, std::unique_ptr<BuiltinModule> module)
+void Engine::registerBuiltinModule(QString name, std::unique_ptr<BuiltinModule> module)
 {
     module->registerAndInitialize(*this);
     m_builtinModules[module->name()] = std::move(module);
 }
 
-QJSValue Engine::evaluate(const QString &script)
+QJSValue Engine::evaluate(QString script)
 {
     const auto result = m_engine.evaluate(script);
     if (result.isError()) {
@@ -91,7 +91,7 @@ QJSValue Engine::evaluate(const QString &script)
     return result;
 }
 
-QJSValue Engine::evaluateOnce(const QString &script)
+QJSValue Engine::evaluateOnce(QString script)
 {
     if (m_cachedScripts.contains(script)) {
         return m_cachedScripts.at(script);
@@ -99,7 +99,7 @@ QJSValue Engine::evaluateOnce(const QString &script)
     return m_cachedScripts[script] = evaluate(script);
 }
 
-QJSValue Engine::call(const QJSValue &function, const QJSValueList &args)
+QJSValue Engine::call(QJSValue function, QJSValueList args)
 {
     const auto result = function.call(args);
     if (result.isError()) {
@@ -109,7 +109,7 @@ QJSValue Engine::call(const QJSValue &function, const QJSValueList &args)
     return result;
 }
 
-QString Engine::errorToString(const QJSValue &error)
+QString Engine::errorToString(QJSValue error)
 {
     const auto name = error.property("name").toString();
     const auto message = error.property("message").toString();
@@ -124,7 +124,7 @@ QString Engine::errorToString(const QJSValue &error)
     // return QString("%1: %2\nFile: %3\nLine: %4\nStack:\n%5\n").arg(name, message, file, QString::number(lineNumber), QStringHelpers::indented(stack, 4));
 }
 
-void Engine::logError(const QJSValue &error)
+void Engine::logError(QJSValue error)
 {
     // qCCritical(INPUTACTIONS_SCRIPTING).nospace().noquote() << "Uncaught script error\n" << errorToString(error);
 }
@@ -151,7 +151,7 @@ QJSValue Engine::delay(int32_t value)
     return Promises::futureToPromise(promise->future(), *this);
 }
 
-void Engine::unhandledPromiseRejection(const QJSValue &value)
+void Engine::unhandledPromiseRejection(QJSValue value)
 {
     qWarning() << value.toString();
 }

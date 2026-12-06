@@ -8,19 +8,19 @@
 namespace Andromeda::Promises
 {
 
-ANDROMEDA_EXPORT bool isPromise(const QJSValue &value, Engine &engine);
+ANDROMEDA_EXPORT bool isPromise(QJSValue value, Engine &engine);
 
-ANDROMEDA_EXPORT QFuture<QJSValue> valueToFutureImpl(const QJSValue &value, Engine &engine);
+ANDROMEDA_EXPORT QFuture<QJSValue> valueToFutureImpl(QJSValue value, Engine &engine);
 ANDROMEDA_EXPORT QJSValue futureToPromiseImpl(QFuture<QJSValue> future, Engine &engine);
 
 template<typename T = void>
-QFuture<T> valueToFuture(const QJSValue &value, Engine &engine)
+QFuture<T> valueToFuture(QJSValue value, Engine &engine)
 {
     const auto future = valueToFutureImpl(value, engine);
     if constexpr (std::is_void_v<T> || std::is_same_v<T, QJSValue>) {
         return future;
     } else {
-        return future.then([&engine](const auto &jsValue) {
+        return future.then([&engine](auto jsValue) {
             return engine.qtEngine().fromScriptValue<T>(jsValue);
         });
     }
@@ -37,7 +37,7 @@ QJSValue futureToPromise(QFuture<T> future, Engine &engine)
     } else if constexpr (std::is_same_v<T, QJSValue>) {
         jsFuture = future;
     } else {
-        jsFuture = future.then([&engine](const auto &value) {
+        jsFuture = future.then([&engine](auto value) {
             return engine.qtEngine().toScriptValue(value);
         });
     }

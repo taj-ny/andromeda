@@ -4,7 +4,7 @@ namespace Andromeda
 {
 
 BuiltinModule::BuiltinModule(QString name)
-    : m_name(std::move(name))
+    : m_name(name)
 {
 }
 

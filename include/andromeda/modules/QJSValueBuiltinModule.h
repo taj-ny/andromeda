@@ -20,7 +20,7 @@ public:
     /**
      * Sets the module that will be registered. If not called, an empty object will be registered.
      */
-    void setValue(QJSValue value) { m_value = std::move(value); }
+    void setValue(QJSValue value) { m_value = value; }
 
 private:
     void registerAndInitialize(Engine &engine) override final;

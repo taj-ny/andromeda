@@ -20,7 +20,7 @@ public:
     ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> parent, Engine &engine);
     ~ScriptPreInitEvent();
 
-    const QVariantMap &loadedExtensions() const { return m_loadedExtensions; }
+    QVariantMap loadedExtensions() const { return m_loadedExtensions; }
 
 private:
     std::unique_ptr<PluginPreInitEvent> m_parent;

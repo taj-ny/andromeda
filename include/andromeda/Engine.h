@@ -24,15 +24,15 @@ public:
     Engine();
     ~Engine() override;
 
-    void registerBuiltinModule(const QString &name, std::unique_ptr<BuiltinModule> module);
+    void registerBuiltinModule(QString name, std::unique_ptr<BuiltinModule> module);
 
-    Q_INVOKABLE QJSValue importModule(const QString &module);
+    Q_INVOKABLE QJSValue importModule(QString module);
 
     /**
      * Same as QJSEngine::evaluate but with error logging.
      */
-    QJSValue evaluate(const QString &script);
-    QJSValue evaluateOnce(const QString &script);
+    QJSValue evaluate(QString script);
+    QJSValue evaluateOnce(QString script);
 
     /**
      * Same as QJSEngine::newQMetaObject, but also adds all invokable methods from TStatic to TInstance.
@@ -69,13 +69,13 @@ public:
     /**
      * Same as QJSValue::call but with error logging.
      */
-    QJSValue call(const QJSValue &function, const QJSValueList &args = {});
+    QJSValue call(QJSValue function, QJSValueList args = {});
 
     Q_INVOKABLE QJSValue delay(int32_t value);
-    Q_INVOKABLE void unhandledPromiseRejection(const QJSValue &value);
+    Q_INVOKABLE void unhandledPromiseRejection(QJSValue value);
 
-    static QString errorToString(const QJSValue &error);
-    static void logError(const QJSValue &error);
+    static QString errorToString(QJSValue error);
+    static void logError(QJSValue error);
 
 private:
     QJSEngine m_engine;

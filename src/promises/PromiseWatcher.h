@@ -15,14 +15,14 @@ class PromiseWatcher : public QObject
 public:
     PromiseWatcher(QJSValue promise, Engine &engine);
 
-    Q_INVOKABLE void onFulfilled(const QJSValue &value);
-    Q_INVOKABLE void onRejected(const QJSValue &value);
+    Q_INVOKABLE void onFulfilled(QJSValue value);
+    Q_INVOKABLE void onRejected(QJSValue value);
 
     void start();
 
 Q_SIGNALS:
-    void fulfilled(const QJSValue &value);
-    void rejected(const QJSValue &value);
+    void fulfilled(QJSValue value);
+    void rejected(QJSValue value);
 
 private:
     QJSValue m_promise;

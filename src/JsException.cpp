@@ -4,7 +4,7 @@ namespace Andromeda
 {
 
 JsException::JsException(QJSValue value)
-    : m_value(std::move(value))
+    : m_value(value)
 {
     const auto name = m_value.property("name").toString();
     const auto message = m_value.property("message").toString();

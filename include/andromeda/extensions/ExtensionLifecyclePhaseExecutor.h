@@ -16,7 +16,7 @@ class ANDROMEDA_EXPORT ExtensionLifecyclePhaseExecutor
 {
 public:
     ExtensionLifecyclePhaseExecutor(QString name, ExtensionManager &extensionManager, Engine &engine)
-        : m_name(std::move(name))
+        : m_name(name)
         , m_extensionManager(extensionManager)
         , m_engine(engine)
     {
@@ -28,7 +28,7 @@ public:
         m_pluginInstanceIsTPlugin = [](auto &instance) {
             return dynamic_cast<TPlugin *>(&instance);
         };
-        m_pluginEventFactory = [factory = std::move(factory)](auto &plugin, auto &instance) -> std::shared_ptr<void> {
+        m_pluginEventFactory = [factory](auto &plugin, auto &instance) -> std::shared_ptr<void> {
             return std::static_pointer_cast<void>(factory(plugin, dynamic_cast<TPlugin &>(instance)));
         };
         m_pluginFunctionCaller = [](auto &instance, auto *event) {
@@ -40,8 +40,8 @@ public:
     void setupPluginPhase(std::function<std::shared_ptr<TPluginEvent>(LoadedPluginExtension &plugin, TPlugin &instance)> factory,
                           std::function<QFuture<void>(LoadedPluginExtension &plugin, TPlugin &instance, TPluginEvent &event)> postInvocationHandler)
     {
-        setupPluginPhase<TPlugin, TPluginFunction, TPluginEvent>(std::move(factory));
-        m_pluginPostInvocationHandler = [postInvocationEventHandler = std::move(postInvocationHandler)](auto &plugin, auto &instance, auto *event) {
+        setupPluginPhase<TPlugin, TPluginFunction, TPluginEvent>(factory);
+        m_pluginPostInvocationHandler = [postInvocationHandler](auto &plugin, auto &instance, auto *event) {
             return postInvocationEventHandler(plugin, dynamic_cast<TPlugin &>(instance), *static_cast<TPluginEvent *>(event));
         };
     }
@@ -50,8 +50,8 @@ public:
     void setupPluginPhase(std::function<std::shared_ptr<TPluginEvent>(LoadedPluginExtension &plugin, TPlugin &instance)> factory,
                           std::function<void(LoadedPluginExtension &plugin, TPlugin &instance, TPluginEvent &event)> postInvocationHandler)
     {
-        setupPluginPhase<TPlugin, TPluginFunction, TPluginEvent>(std::move(factory));
-        m_pluginPostInvocationHandler = [postInvocationHandler = std::move(postInvocationHandler)](auto &plugin, auto &instance, auto *event) {
+        setupPluginPhase<TPlugin, TPluginFunction, TPluginEvent>(factory);
+        m_pluginPostInvocationHandler = [postInvocationHandler](auto &plugin, auto &instance, auto *event) {
             postInvocationHandler(plugin, dynamic_cast<TPlugin &>(instance), *static_cast<TPluginEvent *>(event));
             return QtFuture::makeReadyVoidFuture();
         };
@@ -64,7 +64,7 @@ public:
     void setupScriptPhase(std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory)
     {
         setupScriptPhase();
-        m_scriptEventFactory = [factory = std::move(factory)](auto &script) -> std::shared_ptr<QObject> {
+        m_scriptEventFactory = [factory](auto &script) -> std::shared_ptr<QObject> {
             return factory(script);
         };
     }
@@ -74,8 +74,8 @@ public:
     void setupScriptPhase(std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory,
                           std::function<QFuture<void>(LoadedScriptExtension &script, TScriptEvent &event)> postInvocationHandler)
     {
-        setupScriptPhase(std::move(factory));
-        m_scriptPostInvocationHandler = [postInvocationHandler = std::move(postInvocationHandler)](auto &script, auto *event) {
+        setupScriptPhase(factory);
+        m_scriptPostInvocationHandler = [postInvocationHandler](auto &script, auto *event) {
             return postInvocationHandler(script, *static_cast<TScriptEvent *>(event));
         };
     }
@@ -85,8 +85,8 @@ public:
     void setupScriptPhase(std::function<std::shared_ptr<TScriptEvent>(LoadedScriptExtension &script)> factory,
                           std::function<void(LoadedScriptExtension &script, TScriptEvent &event)> postInvocationHandler)
     {
-        setupScriptPhase(std::move(factory));
-        m_scriptPostInvocationHandler = [postInvocationHandler = std::move(postInvocationHandler)](auto &script, auto *event) {
+        setupScriptPhase(factory);
+        m_scriptPostInvocationHandler = [postInvocationHandler](auto &script, auto *event) {
             postInvocationHandler(script, *static_cast<TScriptEvent *>(event));
             return QtFuture::makeReadyVoidFuture();
         };

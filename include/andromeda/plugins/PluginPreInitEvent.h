@@ -18,7 +18,7 @@ public:
     /**
      * Key - extension ID
      */
-    const std::map<QString, LoadedExtension *> &loadedExtensions() { return m_loadedExtensions; }
+    std::map<QString, LoadedExtension *> loadedExtensions() { return m_loadedExtensions; }
 
 private:
     Q_DISABLE_COPY_MOVE(PluginPreInitEvent)

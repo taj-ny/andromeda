@@ -5,13 +5,13 @@ namespace Andromeda
 {
 
 QJSValueBuiltinModule::QJSValueBuiltinModule(QString name)
-    : BuiltinModule(std::move(name))
+    : BuiltinModule(name)
 {
 }
 
 QJSValueBuiltinModule::QJSValueBuiltinModule(QString name, QJSValue value)
-    : BuiltinModule(std::move(name))
-    , m_value(std::move(value))
+    : BuiltinModule(name)
+    , m_value(value)
 {
 }
 

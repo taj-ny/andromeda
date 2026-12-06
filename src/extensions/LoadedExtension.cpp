@@ -4,7 +4,7 @@ namespace Andromeda
 {
 
 LoadedExtension::LoadedExtension(ExtensionMetadata metadata)
-    : m_metadata(std::move(metadata))
+    : m_metadata(metadata)
 {
 }
 

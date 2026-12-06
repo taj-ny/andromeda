@@ -13,7 +13,7 @@ class ANDROMEDA_EXPORT ExtensionLifecyclePhaseExceptionEntry
 public:
     ExtensionLifecyclePhaseExceptionEntry(QString extensionId, std::exception_ptr exception);
 
-    const QString &extensionId() const { return m_extensionId; }
+    QString extensionId() const { return m_extensionId; }
     /**
      * For script extensions, this is always a JsException.
      */

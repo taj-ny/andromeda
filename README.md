@@ -19,4 +19,4 @@ Features:
 - [Script](https://codeberg.org/taj_ny/andromeda-script-template)
 
 # Used by
-- [InputActions²](https://codeberg.org/taj_ny/inputactions2)
+- [InputActions²](https://codeberg.org/taj_ny/inputactions)

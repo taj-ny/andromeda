@@ -56,6 +56,7 @@ target_sources(Andromeda
         src/promises/Promises.cpp
         src/promises/PromiseWatcher.cpp
         src/scripts/runtime/RuntimeScriptInitEvent.cpp
+        src/scripts/JsExtensionMetadata.cpp
         src/scripts/JsLoadedExtension.cpp
         src/scripts/ScriptPreInitEvent.cpp
         src/Engine.cpp

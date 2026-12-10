@@ -1,5 +1,6 @@
 #pragma once
 
+#include "JsExtensionMetadata.h"
 #include <QJSValue>
 #include <QObject>
 #include <QVariantMap>
@@ -14,15 +15,15 @@ class ScriptPreInitEvent : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(QString extensionPackagePath READ extensionPackagePath)
     Q_PROPERTY(QVariantMap loadedExtensions READ loadedExtensions)
+    Q_PROPERTY(JsExtensionMetadata metadata READ metadata)
 
 public:
     ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> parent, Engine &engine);
     ~ScriptPreInitEvent();
 
-    QString extensionPackagePath() const;
     QVariantMap loadedExtensions() const { return m_loadedExtensions; }
+    JsExtensionMetadata metadata() const;
 
 private:
     std::unique_ptr<PluginPreInitEvent> m_parent;

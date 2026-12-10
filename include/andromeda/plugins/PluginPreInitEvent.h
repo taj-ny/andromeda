@@ -3,6 +3,7 @@
 #include <QString>
 #include <QtClassHelperMacros>
 #include <andromeda/andromeda_export.h>
+#include <andromeda/extensions/ExtensionMetadata.h>
 #include <map>
 
 namespace Andromeda
@@ -13,9 +14,12 @@ class LoadedExtension;
 class ANDROMEDA_EXPORT PluginPreInitEvent
 {
 public:
-    PluginPreInitEvent(QString extensionPackagePath, std::vector<LoadedExtension *> loadedExtensions);
+    PluginPreInitEvent(ExtensionMetadata metadata, std::vector<LoadedExtension *> loadedExtensions);
 
-    QString extensionPackagePath() const { return m_extensionPackagePath; }
+    /**
+     * Metadata for this plugin.
+     */
+    ExtensionMetadata metadata() const { return m_metadata; }
     /**
      * Key - extension ID
      */
@@ -24,7 +28,7 @@ public:
 private:
     Q_DISABLE_COPY_MOVE(PluginPreInitEvent)
 
-    QString m_extensionPackagePath;
+    ExtensionMetadata m_metadata;
     std::map<QString, LoadedExtension *> m_loadedExtensions;
 };
 

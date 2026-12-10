@@ -247,10 +247,10 @@ QFuture<void> ExtensionManager::executePreInitPhase()
     std::vector<LoadedExtension *> loadedExtensions = this->loadedExtensions();
 
     executor.setupPluginPhase<Plugin, &Plugin::preInit, PluginPreInitEvent>([loadedExtensions](auto &plugin, auto &instance) {
-        return std::make_unique<PluginPreInitEvent>(plugin.metadata().packagePath(), loadedExtensions);
+        return std::make_unique<PluginPreInitEvent>(plugin.metadata(), loadedExtensions);
     });
     executor.setupScriptPhase<ScriptPreInitEvent>([this, loadedExtensions](auto &script) {
-        return std::make_unique<ScriptPreInitEvent>(std::make_unique<PluginPreInitEvent>(script.metadata().packagePath(), loadedExtensions), m_engine);
+        return std::make_unique<ScriptPreInitEvent>(std::make_unique<PluginPreInitEvent>(script.metadata(), loadedExtensions), m_engine);
     });
 
     return executor.execute();

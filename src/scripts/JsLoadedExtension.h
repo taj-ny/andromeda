@@ -1,5 +1,6 @@
 #pragma once
 
+#include "JsExtensionMetadata.h"
 #include <QJSValue>
 #include <QObject>
 
@@ -14,14 +15,23 @@ class JsLoadedExtension
     Q_GADGET
 
     Q_PROPERTY(QJSValue instance READ instance)
+    Q_PROPERTY(JsExtensionMetadata metadata READ metadata)
 
 public:
-    JsLoadedExtension(LoadedExtension &extension, Engine &engine);
+    /**
+     * For QVariant only. Constructs an invalid object.
+     */
+    JsLoadedExtension() = default;
+    JsLoadedExtension(LoadedExtension *parent, Engine &engine);
 
-    const QJSValue &instance() const { return m_instance; }
+    QJSValue instance() const { return m_instance; }
+    JsExtensionMetadata metadata() const;
 
 private:
+    LoadedExtension *m_parent{};
     QJSValue m_instance;
 };
 
 }
+
+Q_DECLARE_METATYPE(Andromeda::JsLoadedExtension)

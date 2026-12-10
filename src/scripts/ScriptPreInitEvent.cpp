@@ -8,15 +8,15 @@ ScriptPreInitEvent::ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> paren
     : m_parent(std::move(parent))
 {
     for (auto &[id, extension] : m_parent->loadedExtensions()) {
-        m_loadedExtensions[id] = QVariant::fromValue(JsLoadedExtension(*extension, engine));
+        m_loadedExtensions[id] = QVariant::fromValue(JsLoadedExtension(extension, engine));
     }
 }
 
 ScriptPreInitEvent::~ScriptPreInitEvent() = default;
 
-QString ScriptPreInitEvent::extensionPackagePath() const
+JsExtensionMetadata ScriptPreInitEvent::metadata() const
 {
-    return m_parent->extensionPackagePath();
+    return m_parent->metadata();
 }
 
 }

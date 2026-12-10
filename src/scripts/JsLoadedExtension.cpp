@@ -6,13 +6,19 @@
 namespace Andromeda
 {
 
-JsLoadedExtension::JsLoadedExtension(LoadedExtension &extension, Engine &engine)
+JsLoadedExtension::JsLoadedExtension(LoadedExtension *parent, Engine &engine)
+    : m_parent(parent)
 {
-    if (auto *plugin = dynamic_cast<LoadedPluginExtension *>(&extension)) {
+    if (auto *plugin = dynamic_cast<LoadedPluginExtension *>(parent)) {
         m_instance = engine.qtEngine().newQObject(&plugin->instance());
-    } else if (auto *script = dynamic_cast<LoadedScriptExtension *>(&extension)) {
+    } else if (auto *script = dynamic_cast<LoadedScriptExtension *>(parent)) {
         m_instance = script->instance();
     }
+}
+
+JsExtensionMetadata JsLoadedExtension::metadata() const
+{
+    return m_parent->metadata();
 }
 
 }

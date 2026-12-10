@@ -36,6 +36,15 @@ export interface Extension {
      * For JavaScript extensions, this is the default export of the main module.
      */
     readonly instance: object;
+    readonly metadata: ExtensionMetadata;
+}
+
+export interface ExtensionMetadata {
+    readonly id: string;
+    /**
+     * The absolute path to the extension package.
+     */
+    readonly packagePath: string;
 }
 
 /**
@@ -60,9 +69,9 @@ export interface Script {
 
 export interface ScriptPreInitEvent {
     /**
-     * Absolute path to the extension package for this script.
+     * Metadata for this script.
      */
-    readonly extensionPackagePath: string;
+    readonly metadata: string;
     /**
      * Loaded extensions. Map keys are the IDs.
      */

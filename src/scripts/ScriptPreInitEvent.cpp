@@ -4,10 +4,10 @@
 namespace Andromeda
 {
 
-ScriptPreInitEvent::ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> parent, Engine &engine)
-    : m_parent(std::move(parent))
+ScriptPreInitEvent::ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> wrappee, Engine &engine)
+    : m_wrappee(std::move(wrappee))
 {
-    for (auto &[id, extension] : m_parent->loadedExtensions()) {
+    for (auto &[id, extension] : m_wrappee->loadedExtensions()) {
         m_loadedExtensions[id] = QVariant::fromValue(JsLoadedExtension(extension, engine));
     }
 }
@@ -16,7 +16,7 @@ ScriptPreInitEvent::~ScriptPreInitEvent() = default;
 
 JsExtensionMetadata ScriptPreInitEvent::metadata() const
 {
-    return m_parent->metadata();
+    return m_wrappee->metadata();
 }
 
 }

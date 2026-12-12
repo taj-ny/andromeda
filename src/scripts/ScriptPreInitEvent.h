@@ -19,14 +19,14 @@ class ScriptPreInitEvent : public QObject
     Q_PROPERTY(JsExtensionMetadata metadata READ metadata)
 
 public:
-    ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> parent, Engine &engine);
+    ScriptPreInitEvent(std::unique_ptr<PluginPreInitEvent> wrappee, Engine &engine);
     ~ScriptPreInitEvent();
 
     QVariantMap loadedExtensions() const { return m_loadedExtensions; }
     JsExtensionMetadata metadata() const;
 
 private:
-    std::unique_ptr<PluginPreInitEvent> m_parent;
+    std::unique_ptr<PluginPreInitEvent> m_wrappee;
     QVariantMap m_loadedExtensions;
 };
 

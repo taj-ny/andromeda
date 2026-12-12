@@ -4,23 +4,23 @@ namespace Andromeda
 {
 
 JsExtensionMetadata::JsExtensionMetadata()
-    : m_parent("")
+    : m_wrappee("")
 {
 }
 
-JsExtensionMetadata::JsExtensionMetadata(ExtensionMetadata parent)
-    : m_parent(parent)
+JsExtensionMetadata::JsExtensionMetadata(ExtensionMetadata wrappee)
+    : m_wrappee(wrappee)
 {
 }
 
 QString JsExtensionMetadata::id() const
 {
-    return m_parent.id();
+    return m_wrappee.id();
 }
 
 QString JsExtensionMetadata::packagePath() const
 {
-    return m_parent.packagePath();
+    return m_wrappee.packagePath();
 }
 
 }

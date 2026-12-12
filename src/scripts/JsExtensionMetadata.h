@@ -18,13 +18,13 @@ public:
      * For QVariant only. Constructs an invalid object.
      */
     JsExtensionMetadata();
-    JsExtensionMetadata(ExtensionMetadata parent);
+    JsExtensionMetadata(ExtensionMetadata wrappee);
 
     QString id() const;
     QString packagePath() const;
 
 private:
-    ExtensionMetadata m_parent;
+    ExtensionMetadata m_wrappee;
 };
 
 }

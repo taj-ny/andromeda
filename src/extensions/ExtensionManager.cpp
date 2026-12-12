@@ -158,7 +158,7 @@ QFuture<void> ExtensionManager::executeLoadPhase()
                 }
 
                 m_loadedScripts.emplace_back(metadata, defaultExport);
-            } else if (file.suffix() == "so") {
+            } else if (file.completeSuffix().startsWith("so")) {
                 auto loader = std::make_unique<QPluginLoader>(file.absoluteFilePath());
                 loader->setLoadHints({});
                 if (!loader->load()) {
@@ -177,7 +177,7 @@ QFuture<void> ExtensionManager::executeLoadPhase()
                     addMessageException("PluginFactory::createPlugin() returned nullptr.");
                 }
 
-                m_builtinPlugins.push_back(std::make_unique<LoadedPluginExtension>(metadata, std::move(instance), std::move(loader)));
+                m_loadedPlugins.push_back(std::make_unique<LoadedPluginExtension>(metadata, std::move(instance), std::move(loader)));
             }
         }
 

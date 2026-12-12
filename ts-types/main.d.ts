@@ -48,6 +48,25 @@ export interface ExtensionMetadata {
 }
 
 /**
+ * A script that extends the Andromeda runtime.
+ */
+export interface RuntimeScript {
+    /**
+     * Intended for built-in module registration.
+     */
+    runtimeInit?(event: RuntimeScriptInitEvent): Promise<void> | void;
+}
+
+export interface RuntimeScriptInitEvent {
+    /**
+     * Built-in modules to add once all extensions finish this phase. If a module with a given name already exists, the extension will fail the phase.
+     *
+     * IMPORTANT: QJSEngine caches top-level properties of built-in modules. Export functions instead or wrap the properties in objects.
+     */
+    builtinModules: { [id: string]: any | undefined };
+}
+
+/**
  * A generic script.
  */
 export interface Script {
@@ -85,20 +104,19 @@ export interface ScriptUnloadEvent {
 }
 
 /**
- * A script that extends the Andromeda runtime.
+ * Notifies its subscribers when an event occurs.
  */
-export interface RuntimeScript {
+export interface Signal<TArgs extends any[] = []> {
     /**
-     * Intended for built-in module registration.
+     * Connects a function to the signal.
+     * @param func Will be called when the signal is emitted. Anonymous functions cannot be disconnected.
+     * @see {@link disconnect}
      */
-    runtimeInit?(event: RuntimeScriptInitEvent): Promise<void> | void;
-}
-
-export interface RuntimeScriptInitEvent {
+    connect(handler: (...args: TArgs) => void): void;
     /**
-     * Built-in modules to add once all extensions finish this phase. If a module with a given name already exists, the extension will fail the phase.
-     *
-     * IMPORTANT: QJSEngine caches top-level properties of built-in modules. Export functions instead or wrap the properties in objects.
+     * Disconnects a function from the signal.
+     * @param func Must be the same function that was passed to {@link connect}.
+     * @see {@link connect}
      */
-    builtinModules: { [id: string]: any | undefined };
+    disconnect(handler: (...args: TArgs) => void): void;
 }

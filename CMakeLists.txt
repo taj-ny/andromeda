@@ -61,6 +61,7 @@ target_sources(Andromeda
         src/scripts/JsLoadedExtension.cpp
         src/scripts/ScriptPreInitEvent.cpp
         src/signals/Signal.cpp
+        src/type-builders/QMetaObjectBuilder.cpp
         src/EmbeddedScript.cpp
         src/Engine.cpp
         src/Error.cpp
@@ -91,6 +92,7 @@ target_sources(Andromeda
             include/andromeda/plugins/PluginUnloadEvent.h
             include/andromeda/promises/Promises.h
             include/andromeda/signals/Signal.h
+            include/andromeda/type-builders/QMetaObjectBuilder.h
             include/andromeda/EmbeddedScript.h
             include/andromeda/Engine.h
             include/andromeda/Error.h

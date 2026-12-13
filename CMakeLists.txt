@@ -37,6 +37,7 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 
 add_library(Andromeda)
+add_library(Andromeda::Andromeda ALIAS Andromeda)
 target_sources(Andromeda
     PRIVATE
         src/extensions/ExtensionDependency.cpp
@@ -123,7 +124,6 @@ target_sources(Andromeda
 set_target_properties(Andromeda PROPERTIES
     VERSION   ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
-    EXPORT_NAME Runtime
 )
 
 install(TARGETS Andromeda

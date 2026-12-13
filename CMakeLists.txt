@@ -62,7 +62,7 @@ target_sources(Andromeda
         src/scripts/ScriptPreInitEvent.cpp
         src/signals/Signal.cpp
         src/Engine.cpp
-        src/JsException.cpp
+        src/Error.cpp
     PUBLIC
         FILE_SET public_headers
         TYPE HEADERS
@@ -91,7 +91,7 @@ target_sources(Andromeda
             include/andromeda/promises/Promises.h
             include/andromeda/signals/Signal.h
             include/andromeda/Engine.h
-            include/andromeda/JsException.h
+            include/andromeda/Error.h
 )
 target_include_directories(Andromeda
     PRIVATE

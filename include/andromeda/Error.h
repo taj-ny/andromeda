@@ -6,10 +6,10 @@
 namespace Andromeda
 {
 
-class ANDROMEDA_EXPORT JsException : public std::exception
+class ANDROMEDA_EXPORT Error : public std::exception
 {
 public:
-    JsException(QJSValue value);
+    Error(QJSValue value);
 
     QJSValue value() const { return m_value; }
 

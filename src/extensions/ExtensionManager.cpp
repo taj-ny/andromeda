@@ -6,7 +6,7 @@
 #include <QtConcurrentRun>
 #include <QtEnvironmentVariables>
 #include <andromeda/Engine.h>
-#include <andromeda/JsException.h>
+#include <andromeda/Error.h>
 #include <andromeda/extensions/ExtensionDependency.h>
 #include <andromeda/extensions/ExtensionLifecyclePhaseException.h>
 #include <andromeda/extensions/ExtensionLifecyclePhaseExecutor.h>
@@ -148,13 +148,13 @@ QFuture<void> ExtensionManager::executeLoadPhase()
             if (file.suffix() == "js") {
                 const auto module = m_engine.importModule(file.absoluteFilePath());
                 if (module.isError()) {
-                    addException(JsException(module));
+                    addException(Error(module));
                     continue;
                 }
 
                 const auto defaultExport = module.property("default");
                 if (defaultExport.isError()) {
-                    addException(JsException(defaultExport));
+                    addException(Error(defaultExport));
                 }
 
                 m_loadedScripts.emplace_back(metadata, defaultExport);

@@ -2,7 +2,7 @@
 #include <QFuture>
 #include <QJSValue>
 #include <andromeda/Engine.h>
-#include <andromeda/JsException.h>
+#include <andromeda/Error.h>
 #include <andromeda/promises/Promises.h>
 #include <qfuture.h>
 
@@ -19,7 +19,7 @@ QFuture<QJSValue> valueToFutureImpl(QJSValue value, Engine &engine)
 {
     if (!isPromise(value, engine)) {
         if (value.isError()) {
-            return QtFuture::makeExceptionalFuture<QJSValue>(std::make_exception_ptr(JsException(value)));
+            return QtFuture::makeExceptionalFuture<QJSValue>(std::make_exception_ptr(Error(value)));
         }
         return QtFuture::makeReadyValueFuture(value);
     }
@@ -42,7 +42,7 @@ QFuture<QJSValue> valueToFutureImpl(QJSValue value, Engine &engine)
         &PromiseWatcher::rejected,
         promiseWatcher,
         [qtPromise, promiseWatcher](const auto &value) {
-            qtPromise->setException(std::make_exception_ptr(JsException(value)));
+            qtPromise->setException(std::make_exception_ptr(Error(value)));
             qtPromise->finish();
             promiseWatcher->deleteLater();
         },
@@ -70,7 +70,7 @@ QJSValue futureToPromiseImpl(QFuture<QJSValue> future, Engine &engine)
         .then([functionHolder](QJSValue value) {
             functionHolder.property("fulfill").call({value});
         })
-        .onFailed([functionHolder](JsException e) {
+        .onFailed([functionHolder](Error e) {
             functionHolder.property("reject").call({e.value()});
         });
 

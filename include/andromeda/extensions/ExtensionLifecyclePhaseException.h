@@ -15,7 +15,7 @@ public:
 
     QString extensionId() const { return m_extensionId; }
     /**
-     * For script extensions, this is always a JsException.
+     * For script extensions, this is always a Error.
      */
     const std::exception &exception() const;
 

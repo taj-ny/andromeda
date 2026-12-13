@@ -11,7 +11,7 @@
     {
       packages.${system} = rec {
         andromeda = pkgs.kdePackages.callPackage ./nix/package.nix {};
-        default = default;
+        default = andromeda;
       };
     };
 }

@@ -4,6 +4,10 @@
 #include <andromeda/andromeda_export.h>
 #include <memory>
 
+#define ANDROMEDA_PLUGIN_FACTORY                                \
+    Q_OBJECT                                                    \
+    Q_PLUGIN_METADATA(IID "dev.taj-ny.andromeda.PluginFactory")
+
 namespace Andromeda
 {
 

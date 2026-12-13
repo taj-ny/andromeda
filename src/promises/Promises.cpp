@@ -1,6 +1,7 @@
 #include "PromiseWatcher.h"
 #include <QFuture>
 #include <QJSValue>
+#include <andromeda/EmbeddedScript.h>
 #include <andromeda/Engine.h>
 #include <andromeda/Error.h>
 #include <andromeda/promises/Promises.h>
@@ -11,7 +12,7 @@ namespace Andromeda::Promises
 
 bool isPromise(QJSValue value, Engine &engine)
 {
-    const auto isPromiseFunc = engine.evaluateOnce("x => x?.then != undefined");
+    const auto isPromiseFunc = engine.evaluateOnce(ANDROMEDA_EMBEDDED_SCRIPT("x => x?.then != undefined"));
     return engine.call(isPromiseFunc, {value}).toBool();
 }
 
@@ -19,7 +20,7 @@ QFuture<QJSValue> valueToFutureImpl(QJSValue value, Engine &engine)
 {
     if (!isPromise(value, engine)) {
         if (value.isError()) {
-            return QtFuture::makeExceptionalFuture<QJSValue>(std::make_exception_ptr(Error(value)));
+            return QtFuture::makeExceptionalFuture<QJSValue>(std::make_exception_ptr(Error(value, engine)));
         }
         return QtFuture::makeReadyValueFuture(value);
     }
@@ -41,8 +42,8 @@ QFuture<QJSValue> valueToFutureImpl(QJSValue value, Engine &engine)
         promiseWatcher,
         &PromiseWatcher::rejected,
         promiseWatcher,
-        [qtPromise, promiseWatcher](const auto &value) {
-            qtPromise->setException(std::make_exception_ptr(Error(value)));
+        [qtPromise, promiseWatcher, &engine](const auto &value) {
+            qtPromise->setException(std::make_exception_ptr(Error(value, engine)));
             qtPromise->finish();
             promiseWatcher->deleteLater();
         },
@@ -55,14 +56,14 @@ QFuture<QJSValue> valueToFutureImpl(QJSValue value, Engine &engine)
 
 QJSValue futureToPromiseImpl(QFuture<QJSValue> future, Engine &engine)
 {
-    const auto promiseFactoryFunc = engine.evaluateOnce(R"(
+    const auto promiseFactoryFunc = engine.evaluateOnce(ANDROMEDA_EMBEDDED_SCRIPT(R"(
         functionHolder => {
             return new Promise((fulfill, reject) => {
                 functionHolder.fulfill = fulfill;
                 functionHolder.reject = reject;
             });
         }
-    )");
+    )"));
     const auto functionHolder = engine.qtEngine().newObject();
     const auto promise = promiseFactoryFunc.call({functionHolder});
 

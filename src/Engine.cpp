@@ -1,6 +1,8 @@
 #include "modules/AndromedaModule.h"
 #include <QTimer>
+#include <andromeda/EmbeddedScript.h>
 #include <andromeda/Engine.h>
+#include <andromeda/Error.h>
 #include <andromeda/modules/BuiltinModule.h>
 #include <andromeda/promises/Promises.h>
 
@@ -14,8 +16,7 @@ Engine::Engine()
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     const auto self = m_engine.newQObject(this);
 
-    // TODO Maybe perform the unhandled promise check after garbage collection if possible
-    const auto patchPromiseFunc = m_engine.evaluate(R"(
+    const auto patchPromiseFunc = evaluate(ANDROMEDA_EMBEDDED_SCRIPT(R"(
         self => {
             const patch = (promise) => {
                 promise.__then = promise.then;
@@ -46,7 +47,7 @@ Engine::Engine()
             Promise.reject = _Promise.reject;
             Promise.resolve = _Promise.resolve;
         }
-    )");
+    )"));
     call(patchPromiseFunc, {self});
 
     registerBuiltinModule(std::make_unique<AndromedaModule>(*this));
@@ -63,12 +64,7 @@ QJSValue Engine::importModule(QString module)
         return m_builtinModules[module]->value();
     }
 
-    const auto result = m_engine.importModule(module);
-    if (result.isError()) {
-        logError(result);
-    }
-
-    return result;
+    return m_engine.importModule(module);
 }
 
 void Engine::registerBuiltinModule(std::unique_ptr<BuiltinModule> module)
@@ -77,52 +73,51 @@ void Engine::registerBuiltinModule(std::unique_ptr<BuiltinModule> module)
     m_builtinModules[module->name()] = std::move(module);
 }
 
-QJSValue Engine::evaluate(QString script)
+QJSValue Engine::evaluate(QString script, QString fileName, int lineNumber)
 {
-    const auto result = m_engine.evaluate(script);
+    const auto result = m_engine.evaluate(script, fileName, lineNumber);
     if (result.isError()) {
-        logError(result);
+        throw Error(result, *this);
     }
 
     return result;
 }
 
-QJSValue Engine::evaluateOnce(QString script)
+QJSValue Engine::evaluate(EmbeddedScript script)
+{
+    return evaluate(script.script(), script.file(), script.line());
+}
+
+QJSValue Engine::evaluateOnce(QString script, QString fileName, int lineNumber)
 {
     if (m_cachedScripts.contains(script)) {
         return m_cachedScripts.at(script);
     }
-    return m_cachedScripts[script] = evaluate(script);
+    return m_cachedScripts[script] = evaluate(script, fileName, lineNumber);
+}
+
+QJSValue Engine::evaluateOnce(EmbeddedScript script)
+{
+    return evaluateOnce(script.script(), script.file(), script.line());
 }
 
 QJSValue Engine::call(QJSValue function, QJSValueList args)
 {
     const auto result = function.call(args);
     if (result.isError()) {
-        logError(result);
+        throw Error(result, *this);
     }
 
     return result;
 }
 
-QString Engine::errorToString(QJSValue error)
+QJSValue Engine::catchCall(QJSValue function, QJSValueList args)
 {
-    const auto name = error.property("name").toString();
-    const auto message = error.property("message").toString();
-    auto file = error.property("fileName").toString();
-    if (file.isEmpty()) {
-        file = "None (defined in a YAML file)";
+    try {
+        return call(function, args);
+    } catch (const Error &e) {
+        return e.value();
     }
-    const auto lineNumber = error.property("lineNumber").toUInt();
-    const auto stack = error.property("stack").toString();
-
-    return QString();
-    // return QString("%1: %2\nFile: %3\nLine: %4\nStack:\n%5\n").arg(name, message, file, QString::number(lineNumber), QStringHelpers::indented(stack, 4));
-}
-
-void Engine::logError(QJSValue error)
-{
-    // qCCritical(INPUTACTIONS_SCRIPTING).nospace().noquote() << "Uncaught script error\n" << errorToString(error);
 }
 
 Engine *Engine::engineForObject(const QObject *object)
@@ -149,7 +144,7 @@ QJSValue Engine::delay(int32_t value)
 
 void Engine::unhandledPromiseRejection(QJSValue value)
 {
-    qWarning() << value.toString();
+    Error(value, *this);
 }
 
 }

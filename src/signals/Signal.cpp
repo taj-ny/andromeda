@@ -81,7 +81,7 @@ void Signal::emit(QJSValueList args)
     }
 
     for (const auto &handler : m_handlers) {
-        engine->call(handler, args);
+        engine->catchCall(handler, args);
     }
 }
 

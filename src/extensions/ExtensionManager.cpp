@@ -141,20 +141,20 @@ QFuture<void> ExtensionManager::executeLoadPhase()
 
             const QFileInfo file(metadata.packagePath() + "/" + metadata.file());
             if (!file.exists()) {
-                addMessageException(QString("Extension package at '%1' is missing a metadata.json file.").arg(metadata.packagePath()));
-                return;
+                addMessageException(QString("File '%1' does not exist.").arg(file.absoluteFilePath()));
+                continue;
             }
 
             if (file.suffix() == "js") {
-                const auto module = m_engine.importModule(file.absoluteFilePath());
+                const auto module = m_engine.qtEngine().importModule(file.absoluteFilePath());
                 if (module.isError()) {
-                    addException(Error(module));
+                    addException(Error(module, m_engine));
                     continue;
                 }
 
                 const auto defaultExport = module.property("default");
                 if (defaultExport.isError()) {
-                    addException(Error(defaultExport));
+                    addException(Error(defaultExport, m_engine));
                 }
 
                 m_loadedScripts.emplace_back(metadata, defaultExport);
@@ -178,6 +178,9 @@ QFuture<void> ExtensionManager::executeLoadPhase()
                 }
 
                 m_loadedPlugins.push_back(std::make_unique<LoadedPluginExtension>(metadata, std::move(instance), std::move(loader)));
+            } else {
+                addMessageException(QString("File '%1' has an unsupported extension.").arg(file.absoluteFilePath()));
+                continue;
             }
         }
 

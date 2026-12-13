@@ -3,7 +3,6 @@
 #include <QJSEngine>
 #include <QMetaEnum>
 #include <QObject>
-#include <QPluginLoader>
 #include <andromeda/andromeda_export.h>
 #include <memory>
 
@@ -11,10 +10,8 @@ namespace Andromeda
 {
 
 class BuiltinModule;
-class CoreModule;
-class FulfillablePromise;
-class InputBackend;
-class Promise;
+class EmbeddedScript;
+class Error;
 
 class ANDROMEDA_EXPORT Engine : public QObject
 {
@@ -24,58 +21,59 @@ public:
     Engine();
     ~Engine() override;
 
+    QJSEngine &qtEngine() { return m_engine; }
+
     void registerBuiltinModule(std::unique_ptr<BuiltinModule> module);
 
     QJSValue importModule(QString module);
 
     /**
-     * Same as QJSEngine::evaluate but with error logging.
+     * Same as QJSEngine::evaluate.
+     * @throws Error The result is an error.
      */
-    QJSValue evaluate(QString script);
-    QJSValue evaluateOnce(QString script);
+    QJSValue evaluate(QString script, QString fileName = {}, int lineNumber = 1);
+    /**
+     * @see evaluate(QString, QString, int)
+     */
+    QJSValue evaluate(EmbeddedScript script);
 
     /**
-     * Same as QJSEngine::newQMetaObject, but also adds all invokable methods from TStatic to TInstance.
+     * Same as Engine::evaluate but caches the result, unless it is an error.
+     * @see evaluate(QString, QString, int)
      */
-    template<typename TInstance, typename TStatic>
-    QJSValue newQMetaObject()
-    {
-        QStringList staticMethodNames;
-        for (int i = 0; i < TStatic::staticMetaObject.methodCount(); i++) {
-            staticMethodNames.push_back(TStatic::staticMetaObject.method(i).name());
-        }
+    QJSValue evaluateOnce(QString script, QString fileName = {}, int lineNumber = 1);
+    /**
+     * Same as Engine::evaluate but caches the result, unless it is an error.
+     * @see evaluate(EmbeddedScript)
+     */
+    QJSValue evaluateOnce(EmbeddedScript script);
 
-        const auto instanceMetaObject = m_engine.newQMetaObject(&TInstance::staticMetaObject);
-        const auto staticMetaObject = m_engine.newQMetaObject(&TStatic::staticMetaObject);
-        const auto func = evaluateOnce(R"(
-            (instanceMetaObject, staticMetaObject, staticMethodNames) => {
-                const staticInstance = new staticMetaObject();
-                for (let staticMethodName of staticMethodNames) {
-                    instanceMetaObject[staticMethodName] = (...args) => staticInstance[staticMethodName](...args);
-                }
-            }
-        )");
-        call(func, {instanceMetaObject, staticMetaObject, m_engine.toScriptValue(staticMethodNames)});
-        return instanceMetaObject;
-    }
-
-    QJSEngine &qtEngine() { return m_engine; }
+    /**
+     * Same as QJSValue::call.
+     * @throws Error The result is an error.
+     */
+    QJSValue call(QJSValue function, QJSValueList args = {});
+    /**
+     * Same as Engine::call but catches the exception and immediately emits the unhandledError signal.
+     * @see call
+     */
+    QJSValue catchCall(QJSValue function, QJSValueList args = {});
 
     /**
      * @returns The engine for the specified object or nullptr.
      */
     static Engine *engineForObject(const QObject *object);
 
-    /**
-     * Same as QJSValue::call but with error logging.
-     */
-    QJSValue call(QJSValue function, QJSValueList args = {});
-
     Q_INVOKABLE QJSValue delay(int32_t value);
     Q_INVOKABLE void unhandledPromiseRejection(QJSValue value);
 
-    static QString errorToString(QJSValue error);
-    static void logError(QJSValue error);
+Q_SIGNALS:
+    /**
+     * Emitted when an Error object and all of its copies are destroyed and its handled property is false. Also emitted on unhandled promise rejections.
+     *
+     * The error provided by this signal will never emit it, regardless of its handled property.
+     */
+    void unhandledError(const Error &error);
 
 private:
     QJSEngine m_engine;

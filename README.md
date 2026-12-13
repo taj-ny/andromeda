@@ -2,14 +2,15 @@
 C++/JavaScript extension API and other simple quality of life improvements for QJSEngine.
 
 Features:
+- asynchronous, multi-phase extension initialization
 - extensions can register built-in JS modules
-- asynchronous, multi-phase extension initialization with support for custom phases, making it possible for Andromeda's extension system to also provide
-  extension support for the consumer project
-- manual QFuture<T> <-> JS Promise conversion API
+- custom extension lifecycle phases (can be executed inbetween the built-in ones)
+- the extension system can also provide extension support for the consumer project
+- manual QFuture <-> JS Promise conversion API
 
 # Dependencies
 - Extra CMake Modules
-- Qt 6 (enjoy the ~50 MiB of shared memory usage)
+- Qt 6 (enjoy the ~50 MiB of shared memory usage if you use this in a non-Qt desktop environment)
     - Concurrent
     - Core
     - Qml

@@ -22,7 +22,7 @@ public:
      * For QVariant only. Constructs an invalid object.
      */
     JsLoadedExtension() = default;
-    JsLoadedExtension(LoadedExtension *wrappe, Engine &engine);
+    JsLoadedExtension(LoadedExtension *wrappee, Engine &engine);
 
     QJSValue instance() const { return m_instance; }
     JsExtensionMetadata metadata() const;

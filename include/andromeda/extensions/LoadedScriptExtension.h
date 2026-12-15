@@ -10,12 +10,12 @@ namespace Andromeda
 class ANDROMEDA_EXPORT LoadedScriptExtension : public LoadedExtension
 {
 public:
-    LoadedScriptExtension(ExtensionMetadata metadata, QJSValue instance);
+    LoadedScriptExtension(ExtensionMetadata metadata, QJSValue module);
 
-    QJSValue instance() { return m_instance; }
+    QJSValue module() { return m_module; }
 
 private:
-    QJSValue m_instance;
+    QJSValue m_module;
 };
 
 }

@@ -158,7 +158,7 @@ QFuture<void> ExtensionManager::executeLoadPhase()
                     addException(Error(defaultExport, m_engine));
                 }
 
-                m_loadedScripts.emplace_back(metadata, defaultExport);
+                m_loadedScripts.emplace_back(metadata, module);
             } else if (file.completeSuffix().startsWith("so")) {
                 auto loader = std::make_unique<QPluginLoader>(file.absoluteFilePath());
                 loader->setLoadHints({});

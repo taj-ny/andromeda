@@ -132,7 +132,8 @@ public:
                     continue;
                 }
 
-                const auto function = script->instance().property(m_name);
+                const auto classInstance = script->module().property("default");
+                const auto function = classInstance.property(m_name);
                 if (!function.isCallable()) {
                     continue;
                 }
@@ -145,7 +146,7 @@ public:
                     args.push_back(m_engine.qtEngine().newQObject(event.get()));
                 }
 
-                const auto future = Promises::valueToFuture(function.callWithInstance(script->instance(), args), m_engine)
+                const auto future = Promises::valueToFuture(function.callWithInstance(classInstance, args), m_engine)
                                         .then([script, event, postInvocationHandler = m_scriptPostInvocationHandler] {
                                             if (postInvocationHandler) {
                                                 return postInvocationHandler(*script, event.get());

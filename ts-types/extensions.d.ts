@@ -32,7 +32,7 @@ declare module "andromeda" {
          * For C++ extensions, this is the QObject plugin instance. Methods annotated with Q_INVOKABLE as well as properties created with Q_PROPERTY can be
          * accessed from JavaScript.
          *
-         * For JavaScript extensions, this is the default export of the main module.
+         * For JavaScript extensions, this is the main module specified in the file property of metadata.json.
          */
         readonly instance: object;
         readonly metadata: ExtensionMetadata;

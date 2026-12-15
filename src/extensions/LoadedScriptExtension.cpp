@@ -3,9 +3,9 @@
 namespace Andromeda
 {
 
-LoadedScriptExtension::LoadedScriptExtension(ExtensionMetadata metadata, QJSValue instance)
+LoadedScriptExtension::LoadedScriptExtension(ExtensionMetadata metadata, QJSValue module)
     : LoadedExtension(metadata)
-    , m_instance(instance)
+    , m_module(module)
 {
 }
 

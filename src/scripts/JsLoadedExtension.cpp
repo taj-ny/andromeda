@@ -12,7 +12,7 @@ JsLoadedExtension::JsLoadedExtension(LoadedExtension *wrappee, Engine &engine)
     if (auto *plugin = dynamic_cast<LoadedPluginExtension *>(wrappee)) {
         m_instance = engine.qtEngine().newQObject(&plugin->instance());
     } else if (auto *script = dynamic_cast<LoadedScriptExtension *>(wrappee)) {
-        m_instance = script->instance();
+        m_instance = script->module();
     }
 }
 

@@ -26,11 +26,9 @@ public:
     }
 
     QJSValue build(Engine &engine);
-    /**
-     * Builds the meta object and sets in on object[name].
-     * @see setName
-     */
-    void buildAndSetOn(QJSValue object, Engine &engine);
+
+    QJSValue patchInstance(QJSValue instance, Engine &engine);
+    QJSValue patchInstance(QObject *instance, Engine &engine);
 
     /**
      * Defaults to the class name without the namespace.
@@ -39,6 +37,11 @@ public:
 
 private:
     QMetaObjectBuilder(const QMetaObject *metaObject);
+
+    /**
+     * @param value Meta object or object instance.
+     */
+    void patchVariadicMethods(QJSValue object, Engine &engine);
 
     const QMetaObject *m_metaObject;
     QString m_name;

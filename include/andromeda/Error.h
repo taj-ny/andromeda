@@ -27,6 +27,11 @@ public:
     bool handled() const { return *m_handled; }
     void setHandled(bool value) const { *m_handled = value; }
 
+    /**
+     * Sets handled to true and throws this error in the engine it originated from.
+     */
+    void throwInEngine() const;
+
     const char *what() const noexcept override;
 
 private:

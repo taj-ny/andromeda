@@ -46,9 +46,28 @@ QJSValue QMetaObjectBuilder::build(Engine &engine)
         result = engine.call(createConstructorFunc, {metaObject, engine.qtEngine().newQObject(&engine)});
     }
 
+    patchVariadicMethods(result, engine);
+    return result;
+}
+
+QJSValue QMetaObjectBuilder::patchInstance(QJSValue instance, Engine &engine)
+{
+    patchVariadicMethods(instance, engine);
+    return instance;
+}
+
+QJSValue QMetaObjectBuilder::patchInstance(QObject *instance, Engine &engine)
+{
+    const auto jsInstance = engine.qtEngine().newQObject(instance);
+    patchInstance(jsInstance, engine);
+    return jsInstance;
+}
+
+void QMetaObjectBuilder::patchVariadicMethods(QJSValue object, Engine &engine)
+{
     const auto createVariadicMethodFunc = engine.evaluateOnce(ANDROMEDA_EMBEDDED_SCRIPT(R"(
-        (metaObject, jsName, name, normalArgCount) => {
-            metaObject[jsName] = function(...args) {
+        (object, jsName, name, normalArgCount) => {
+            object[jsName] = function(...args) {
                 if (!normalArgCount || normalArgCount == args.length) {
                     return this[name]([...args]);
                 }
@@ -81,16 +100,9 @@ QJSValue QMetaObjectBuilder::build(Engine &engine)
                                          .toStdString());
         }
 
-        engine.call(createVariadicMethodFunc, {metaObject, name.mid(3), name, lastParamIndex});
+        engine.call(createVariadicMethodFunc, {object, name.mid(3), name, lastParamIndex});
         variadicMethodNames.insert(name);
     }
-
-    return result;
-}
-
-void QMetaObjectBuilder::buildAndSetOn(QJSValue object, Engine &engine)
-{
-    object.setProperty(m_name, build(engine));
 }
 
 QMetaObjectBuilder &QMetaObjectBuilder::setName(QString name)

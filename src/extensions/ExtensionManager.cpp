@@ -15,7 +15,6 @@
 #include <andromeda/extensions/InstalledExtension.h>
 #include <andromeda/extensions/LoadedPluginExtension.h>
 #include <andromeda/extensions/LoadedScriptExtension.h>
-#include <andromeda/modules/BuiltinModule.h>
 #include <andromeda/plugins/Plugin.h>
 #include <andromeda/plugins/PluginFactory.h>
 #include <andromeda/plugins/PluginInitEvent.h>
@@ -146,9 +145,11 @@ QFuture<void> ExtensionManager::executeLoadPhase()
             }
 
             if (file.suffix() == "js") {
-                const auto module = m_engine.qtEngine().importModule(file.absoluteFilePath());
-                if (module.isError()) {
-                    addException(Error(module, m_engine));
+                QJSValue module;
+                try {
+                    module = m_engine.importModule(file.absoluteFilePath());
+                } catch (const Error &e) {
+                    addException(e);
                     continue;
                 }
 
@@ -274,39 +275,14 @@ QFuture<void> ExtensionManager::executeInitPhase()
 QFuture<void> ExtensionManager::executeRuntimeInitPhase()
 {
     ExtensionLifecyclePhaseExecutor executor("runtimeInit", *this, m_engine);
-    auto modules = std::make_shared<std::map<QString, QString>>(); // <extension id, module name>
 
-    executor.setupPluginPhase<RuntimePlugin, &RuntimePlugin::runtimeInit, RuntimePluginInitEvent>(
-        [this](auto &plugin, auto &instance) {
-            return std::make_unique<RuntimePluginInitEvent>(m_engine);
-        },
-        [this, modules](auto &plugin, auto &instance, auto &event) {
-            for (auto &module : event.builtinModulesRef()) {
-                const auto &name = module->name();
-                if (modules->contains(name)) {
-                    throw std::runtime_error(QString("Module '%1' has already been registered by extension '%2'.").arg(name, (*modules)[name]).toStdString());
-                }
+    executor.setupPluginPhase<RuntimePlugin, &RuntimePlugin::runtimeInit, RuntimePluginInitEvent>([this](auto &plugin, auto &instance) {
+        return std::make_unique<RuntimePluginInitEvent>(plugin.metadata().id(), m_engine);
+    });
 
-                m_engine.registerBuiltinModule(std::move(module));
-                (*modules)[name] = plugin.metadata().id();
-            };
-        });
-
-    executor.setupScriptPhase<RuntimeScriptInitEvent>(
-        [this](auto &script) {
-            return std::make_unique<RuntimeScriptInitEvent>(m_engine);
-        },
-        [this, modules](auto &script, auto &event) {
-            for (auto &module : event.builtinModules()) {
-                const auto &name = module->name();
-                if (modules->contains(name)) {
-                    throw std::runtime_error(QString("Module '%1' has already been registered by extension '%2'.").arg(name, (*modules)[name]).toStdString());
-                }
-
-                m_engine.registerBuiltinModule(std::move(module));
-                (*modules)[name] = script.metadata().id();
-            }
-        });
+    executor.setupScriptPhase<RuntimeScriptInitEvent>([this](auto &script) {
+        return std::make_unique<RuntimeScriptInitEvent>(std::make_unique<RuntimePluginInitEvent>(script.metadata().id(), m_engine));
+    });
 
     return executor.execute();
 }

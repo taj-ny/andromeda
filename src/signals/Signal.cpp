@@ -4,27 +4,16 @@
 namespace Andromeda
 {
 
-Signal::Signal(QObject *parent)
-    : QObject(parent)
-    , m_engineSource(parent)
-{
-}
-
 Signal::Signal(QObject *parent, Engine &engine)
     : QObject(parent)
-    , m_engineSource(&engine)
+    , m_engine(engine)
 {
 }
 
 void Signal::connect(QJSValue handler)
 {
-    auto *engine = this->engine();
-    if (!engine) {
-        return;
-    }
-
     if (!handler.isCallable()) {
-        engine->qtEngine().throwError(QString("Argument 'handler' is not a function."));
+        m_engine.qtEngine().throwError(QString("Argument 'handler' is not a function."));
         return;
     }
 
@@ -33,13 +22,8 @@ void Signal::connect(QJSValue handler)
 
 void Signal::disconnect(QJSValue handler)
 {
-    auto *engine = this->engine();
-    if (!engine) {
-        return;
-    }
-
     if (!handler.isCallable()) {
-        engine->qtEngine().throwError(QString("Argument 'handler' is not a function."));
+        m_engine.qtEngine().throwError(QString("Argument 'handler' is not a function."));
         return;
     }
 
@@ -47,7 +31,7 @@ void Signal::disconnect(QJSValue handler)
         return value.strictlyEquals(handler);
     });
     if (!count) {
-        engine->qtEngine().throwError(QString("The specified function is not connected to the signal."));
+        m_engine.qtEngine().throwError(QString("The specified function is not connected to the signal."));
     }
 }
 
@@ -57,14 +41,9 @@ void Signal::emit(QVariantList args)
         return;
     }
 
-    auto *engine = this->engine();
-    if (!engine) {
-        return;
-    }
-
     QJSValueList jsArgs;
     for (const auto &arg : args) {
-        jsArgs.push_back(engine->qtEngine().toScriptValue(arg));
+        jsArgs.push_back(m_engine.qtEngine().toScriptValue(arg));
     }
     emit(jsArgs);
 }
@@ -75,34 +54,9 @@ void Signal::emit(QJSValueList args)
         return;
     }
 
-    auto *engine = this->engine();
-    if (!engine) {
-        return;
-    }
-
     for (const auto &handler : m_handlers) {
-        engine->catchCall(handler, args);
+        m_engine.catchCall(handler, args);
     }
-}
-
-template<class... Ts>
-struct overloads : Ts...
-{
-    using Ts::operator()...;
-};
-
-Engine *Signal::engine()
-{
-    // clang-format off
-    return std::visit(overloads {
-        [](Engine *engine) {
-            return engine;
-        },
-        [](const QObject *object) {
-            return Engine::engineForObject(object);
-        },
-    }, m_engineSource);
-    // clang-format on
 }
 
 }

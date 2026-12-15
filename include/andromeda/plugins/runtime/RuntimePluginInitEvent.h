@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QJSValue>
 #include <QString>
 #include <andromeda/andromeda_export.h>
 
@@ -12,18 +13,18 @@ class Engine;
 class ANDROMEDA_EXPORT RuntimePluginInitEvent
 {
 public:
-    RuntimePluginInitEvent(Engine &engine);
+    RuntimePluginInitEvent(QString id, Engine &engine);
     ~RuntimePluginInitEvent();
 
     Engine &engine() const { return m_engine; }
 
-    std::vector<std::unique_ptr<BuiltinModule>> &builtinModulesRef() { return m_builtinModules; }
-    void setBuiltinModules(std::vector<std::unique_ptr<BuiltinModule>> value);
+    void registerBuiltinModule(QString name, QJSValue value);
+    void registerBuiltinModule(QString name, QObject *value);
 
 private:
     Q_DISABLE_COPY_MOVE(RuntimePluginInitEvent)
 
-    std::vector<std::unique_ptr<BuiltinModule>> m_builtinModules;
+    QString m_id;
     Engine &m_engine;
 };
 

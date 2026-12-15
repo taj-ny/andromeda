@@ -6,23 +6,21 @@
 namespace Andromeda
 {
 
-class BuiltinModule;
 class Engine;
+class RuntimePluginInitEvent;
 
 class RuntimeScriptInitEvent : public QObject
 {
     Q_OBJECT
 
-    Q_PROPERTY(QJSValue builtinModules READ jsBuiltinModules)
-
 public:
-    RuntimeScriptInitEvent(Engine &engine);
+    RuntimeScriptInitEvent(std::unique_ptr<RuntimePluginInitEvent> wrappee);
+    ~RuntimeScriptInitEvent() override;
 
-    QJSValue jsBuiltinModules() { return m_builtinModules; }
-    std::vector<std::unique_ptr<BuiltinModule>> builtinModules();
+    Q_INVOKABLE void registerBuiltinModule(QString name, QJSValue module);
 
 private:
-    QJSValue m_builtinModules;
+    std::unique_ptr<RuntimePluginInitEvent> m_wrappee;
 };
 
 }

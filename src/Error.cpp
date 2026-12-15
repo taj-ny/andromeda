@@ -25,6 +25,12 @@ Error::~Error()
     }
 }
 
+void Error::throwInEngine() const
+{
+    setHandled(true);
+    m_engine.qtEngine().throwError(m_value);
+}
+
 const char *Error::what() const noexcept
 {
     return m_message.c_str();

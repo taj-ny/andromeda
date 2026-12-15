@@ -49,9 +49,6 @@ target_sources(Andromeda
         src/extensions/LoadedPluginExtension.cpp
         src/extensions/LoadedScriptExtension.cpp
         src/modules/AndromedaModule.cpp
-        src/modules/BuiltinModule.cpp
-        src/modules/QJSValueBuiltinModule.cpp
-        src/modules/QObjectBuiltinModule.cpp
         src/plugins/runtime/RuntimePluginInitEvent.cpp
         src/plugins/PluginPreInitEvent.cpp
         src/promises/Promises.cpp
@@ -79,9 +76,6 @@ target_sources(Andromeda
             include/andromeda/extensions/LoadedExtension.h
             include/andromeda/extensions/LoadedPluginExtension.h
             include/andromeda/extensions/LoadedScriptExtension.h
-            include/andromeda/modules/BuiltinModule.h
-            include/andromeda/modules/QJSValueBuiltinModule.h
-            include/andromeda/modules/QObjectBuiltinModule.h
             include/andromeda/plugins/runtime/RuntimePlugin.h
             include/andromeda/plugins/runtime/RuntimePluginInitEvent.h
             include/andromeda/plugins/Plugin.h

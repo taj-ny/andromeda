@@ -1,25 +1,33 @@
 #include "AndromedaModule.h"
+#include "andromeda/type-builders/QMetaObjectBuilder.h"
 #include <QDir>
 #include <QFileInfo>
 #include <andromeda/EmbeddedScript.h>
 #include <andromeda/Engine.h>
+#include <andromeda/Error.h>
 
 namespace Andromeda
 {
 
 AndromedaModule::AndromedaModule(Engine &engine)
-    : QObjectBuiltinModule("andromeda")
-    , m_engine(engine)
+    : m_engine(engine)
 {
 }
 
-void AndromedaModule::initialize(QJSValue &self)
+QJSValue AndromedaModule::create(Engine &engine)
 {
-    BuiltinModule::initialize(self);
+    auto *self = new AndromedaModule(engine);
+    auto jsSelf = QMetaObjectBuilder::create<AndromedaModule>().patchInstance(self, engine);
 
-    const auto patchFunc = m_engine.evaluate(ANDROMEDA_EMBEDDED_SCRIPT(R"(
+    const auto patchFunc = engine.evaluate(ANDROMEDA_EMBEDDED_SCRIPT(R"(
         self => {
-            self.require = function(module) {
+            Object.defineProperty(self, "currentFile", {
+                get() {
+                    return self.js_currentFile(new Error().stack);
+                }
+            });
+
+            require = function(module) {
                 if (module.startsWith(".")) {
                     return self.js_require(module, self.js_currentFile(new Error().stack));
                 }
@@ -28,7 +36,9 @@ void AndromedaModule::initialize(QJSValue &self)
             };
         }
     )"));
-    m_engine.call(patchFunc, {self});
+    engine.call(patchFunc, {jsSelf});
+
+    return jsSelf;
 }
 
 QJSValue AndromedaModule::js_currentFile(QString stackTrace)
@@ -58,16 +68,18 @@ QJSValue AndromedaModule::js_currentFile(QString stackTrace)
 
 QJSValue AndromedaModule::js_require(QString module, QString currentFile)
 {
-    if (module.startsWith(".")) {
+    if (!currentFile.isEmpty()) {
+        // Relative
         module = QFileInfo(currentFile).absoluteDir().path() + "/" + module;
+        module = QDir::cleanPath(module);
     }
 
-    const auto result = m_engine.importModule(module);
-    if (result.isError()) {
-        m_engine.qtEngine().throwError(result);
+    try {
+        return m_engine.importModule(module);
+    } catch (const Error &e) {
+        e.throwInEngine();
         return {};
     }
-    return result;
 }
 
 }

@@ -4,7 +4,6 @@
 #include <QObject>
 #include <QVariant>
 #include <andromeda/andromeda_export.h>
-#include <variant>
 
 namespace Andromeda
 {
@@ -20,11 +19,7 @@ class ANDROMEDA_EXPORT Signal : public QObject
 
 public:
     /**
-     * @param parent Must be an object constructed from JavaScript, otherwise the Signal will be invalid. The Signal's parent QObject is set to this.
-     */
-    Signal(QObject *parent);
-    /**
-     * @param parent Does not have to be constructed from JavaScript. The Signal's parent QObject is set to this.
+     * @param parent Set as this object's parent QObject.
      */
     Signal(QObject *parent, Engine &engine);
 
@@ -52,10 +47,8 @@ public:
     }
 
 private:
-    Engine *engine();
-
     std::vector<QJSValue> m_handlers;
-    std::variant<Engine *, const QObject *> m_engineSource;
+    Engine &m_engine;
 };
 
 }

@@ -1,25 +1,27 @@
 #include "RuntimeScriptInitEvent.h"
 #include <QJSValueIterator>
 #include <andromeda/Engine.h>
-#include <andromeda/modules/QJSValueBuiltinModule.h>
+#include <andromeda/Error.h>
+#include <andromeda/plugins/runtime/RuntimePluginInitEvent.h>
 
 namespace Andromeda
 {
 
-RuntimeScriptInitEvent::RuntimeScriptInitEvent(Engine &engine)
-    : m_builtinModules(engine.qtEngine().newObject())
+RuntimeScriptInitEvent::RuntimeScriptInitEvent(std::unique_ptr<RuntimePluginInitEvent> wrappee)
+    : m_wrappee(std::move(wrappee))
 {
 }
 
-std::vector<std::unique_ptr<BuiltinModule>> RuntimeScriptInitEvent::builtinModules()
+RuntimeScriptInitEvent::~RuntimeScriptInitEvent() = default;
+
+void RuntimeScriptInitEvent::registerBuiltinModule(QString name, QJSValue module)
 {
-    std::vector<std::unique_ptr<BuiltinModule>> result;
-    QJSValueIterator it(m_builtinModules);
-    while (it.hasNext()) {
-        it.next();
-        result.push_back(std::make_unique<QJSValueBuiltinModule>(it.name(), it.value()));
+    try {
+        m_wrappee->registerBuiltinModule(name, module);
+    } catch (const Error &e) {
+        e.throwInEngine();
+        return;
     }
-    return result;
 }
 
 }

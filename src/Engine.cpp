@@ -1,18 +1,24 @@
+#include "andromeda/type-builders/QMetaObjectBuilder.h"
 #include "modules/AndromedaModule.h"
+#include <QFile>
 #include <QTimer>
 #include <andromeda/EmbeddedScript.h>
 #include <andromeda/Engine.h>
 #include <andromeda/Error.h>
-#include <andromeda/modules/BuiltinModule.h>
 #include <andromeda/promises/Promises.h>
+#include <qjsvalue.h>
 
 namespace Andromeda
 {
 
+struct BuiltinModule
+{
+    QJSValue value;
+    QString owner;
+};
+
 Engine::Engine()
 {
-    s_engines.insert(this);
-
     QJSEngine::setObjectOwnership(this, QJSEngine::CppOwnership);
     const auto self = m_engine.newQObject(this);
 
@@ -50,27 +56,66 @@ Engine::Engine()
     )"));
     call(patchPromiseFunc, {self});
 
-    registerBuiltinModule(std::make_unique<AndromedaModule>(*this));
+    registerBuiltinModule("andromeda", AndromedaModule::create(*this));
 }
 
-Engine::~Engine()
-{
-    s_engines.erase(this);
-}
+Engine::~Engine() = default;
 
 QJSValue Engine::importModule(QString module)
 {
     if (m_builtinModules.contains(module)) {
-        return m_builtinModules[module]->value();
+        return m_builtinModules[module].value;
+    } else if (m_commonJsModules.contains(module)) {
+        return m_commonJsModules[module];
     }
 
-    return m_engine.importModule(module);
+    QFile file(module);
+    if (!file.open(QIODeviceBase::ReadOnly | QIODeviceBase::Text)) {
+        throw Error(m_engine.newErrorObject(QJSValue::GenericError, file.errorString()), *this);
+    }
+
+    QTextStream stream(&file);
+    auto script = stream.readAll();
+
+    if (!script.contains("__esModule")) {
+        return m_engine.importModule(module);
+    }
+
+    script = QString("(exports) => {%1}").arg(script);
+    auto result = m_engine.evaluate(script, module);
+    if (result.isError()) {
+        throw Error(result, *this);
+    }
+
+    const auto exports = m_engine.newObject();
+    m_commonJsModules[module] = exports;
+    result = result.call({exports});
+    if (result.isError()) {
+        m_commonJsModules.erase(module);
+        throw Error(result, *this);
+    }
+    return exports;
 }
 
-void Engine::registerBuiltinModule(std::unique_ptr<BuiltinModule> module)
+void Engine::registerBuiltinModule(QString name, QJSValue value, std::optional<QString> owner)
 {
-    module->registerAndInitialize(*this);
-    m_builtinModules[module->name()] = std::move(module);
+    for (const auto &other : m_builtinModules) {
+        if (name == other.first) {
+            throw Error(m_engine.newErrorObject(QJSValue::GenericError, QString("Module %1 has already been registered by %2.").arg(name, other.second.owner)),
+                        *this);
+        }
+    }
+
+    m_builtinModules[name] = {
+        .value = value,
+        .owner = owner.value_or("unknown"),
+    };
+    m_engine.registerModule(name, value);
+}
+
+void Engine::registerBuiltinModule(QString name, QObject *value, std::optional<QString> owner)
+{
+    registerBuiltinModule(name, m_engine.newQObject(value), owner);
 }
 
 QJSValue Engine::evaluate(QString script, QString fileName, int lineNumber)
@@ -118,18 +163,6 @@ QJSValue Engine::catchCall(QJSValue function, QJSValueList args)
     } catch (const Error &e) {
         return e.value();
     }
-}
-
-Engine *Engine::engineForObject(const QObject *object)
-{
-    for (auto *engine : s_engines) {
-        if (qjsEngine(object) == &engine->m_engine) {
-            return engine;
-        }
-    }
-
-    // qCCritical(INPUTACTIONS_SCRIPTING).noquote().nospace() << "Failed to get engine for object " << object;
-    return {};
 }
 
 QJSValue Engine::delay(int32_t value)

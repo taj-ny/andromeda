@@ -9,9 +9,11 @@
 namespace Andromeda
 {
 
-class BuiltinModule;
+class AndromedaModule;
 class EmbeddedScript;
 class Error;
+
+struct BuiltinModule;
 
 class ANDROMEDA_EXPORT Engine : public QObject
 {
@@ -23,8 +25,23 @@ public:
 
     QJSEngine &qtEngine() { return m_engine; }
 
-    void registerBuiltinModule(std::unique_ptr<BuiltinModule> module);
+    /**
+     * Extensions must use RuntimePluginInitEvent::registerBuiltinModule instead of this method.
+     * @param owner Shown in exceptions/errors thrown when a module with the specified name has already been registered.
+     * @throws Error A module with the specified name has already been registered.
+     */
+    void registerBuiltinModule(QString name, QJSValue value, std::optional<QString> owner = {});
+    /**
+     * Extensions must use RuntimePluginInitEvent::registerBuiltinModule instead of this method.
+     * @param owner Shown in exceptions/errors thrown when a module with the specified name has already been registered.
+     * @throws Error A module with the specified name has already been registered.
+     */
+    void registerBuiltinModule(QString name, QObject *value, std::optional<QString> owner = {});
 
+    /**
+     * Supports CommonJS modules.
+     * @throws Error The result is an error.
+     */
     QJSValue importModule(QString module);
 
     /**
@@ -59,11 +76,6 @@ public:
      */
     QJSValue catchCall(QJSValue function, QJSValueList args = {});
 
-    /**
-     * @returns The engine for the specified object or nullptr.
-     */
-    static Engine *engineForObject(const QObject *object);
-
     Q_INVOKABLE QJSValue delay(int32_t value);
     Q_INVOKABLE void unhandledPromiseRejection(QJSValue value);
 
@@ -77,10 +89,9 @@ Q_SIGNALS:
 
 private:
     QJSEngine m_engine;
-    std::map<QString, std::unique_ptr<BuiltinModule>> m_builtinModules;
+    std::map<QString, BuiltinModule> m_builtinModules;
+    std::map<QString, QJSValue> m_commonJsModules;
     std::map<QString, QJSValue> m_cachedScripts;
-
-    inline static std::set<Engine *> s_engines;
 };
 
 }

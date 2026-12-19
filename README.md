@@ -1,5 +1,5 @@
 # Andromeda
-C++/JavaScript extension API and other simple quality of life improvements for QJSEngine.
+QJSEngine wrapper with a C++/JS extension API and other quality of life improvements. For personal use, not intended to be used by others.
 
 Features:
 - asynchronous, multi-phase extension initialization
@@ -18,7 +18,7 @@ Features:
 
 # Extension templates
 - Plugin - WIP
-- [Script](https://codeberg.org/taj_ny/andromeda-script-template)
+- [Script](https://github.com/taj-ny/andromeda-script-template)
 
 # Used by
-- [InputActions²](https://codeberg.org/taj_ny/inputactions)
+- [InputActions²](https://github.com/taj-ny/inputactions)

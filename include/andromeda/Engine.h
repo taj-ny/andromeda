@@ -76,6 +76,17 @@ public:
      */
     QJSValue catchCall(QJSValue function, QJSValueList args = {});
 
+    /**
+     * Same as QJSValue::callWithInstance.
+     * @throws Error The result is an error.
+     */
+    QJSValue callWithInstance(QJSValue function, QJSValue instance, QJSValueList args = {});
+    /**
+     * Same as Engine::callWithInstance but catches the exception and immediately emits the unhandledError signal.
+     * @see call
+     */
+    QJSValue catchCallWithInstance(QJSValue function, QJSValue instance, QJSValueList args = {});
+
     Q_INVOKABLE QJSValue delay(int32_t value);
     Q_INVOKABLE void unhandledPromiseRejection(QJSValue value);
 

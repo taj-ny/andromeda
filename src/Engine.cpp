@@ -165,6 +165,25 @@ QJSValue Engine::catchCall(QJSValue function, QJSValueList args)
     }
 }
 
+QJSValue Engine::callWithInstance(QJSValue function, QJSValue instance, QJSValueList args)
+{
+    const auto result = function.callWithInstance(instance, args);
+    if (result.isError()) {
+        throw Error(result, *this);
+    }
+
+    return result;
+}
+
+QJSValue Engine::catchCallWithInstance(QJSValue function, QJSValue instance, QJSValueList args)
+{
+    try {
+        return callWithInstance(function, instance, args);
+    } catch (const Error &e) {
+        return e.value();
+    }
+}
+
 QJSValue Engine::delay(int32_t value)
 {
     auto promise = std::make_shared<QPromise<void>>();

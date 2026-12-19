@@ -21,4 +21,4 @@ Features:
 - [Script](https://github.com/taj-ny/andromeda-script-template)
 
 # Used by
-- [InputActions²](https://github.com/taj-ny/inputactions)
+- [InputActions²](https://github.com/taj-ny/inputactions2)

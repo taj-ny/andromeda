@@ -1,10 +1,10 @@
 #include "AndromedaModule.h"
-#include "andromeda/type-builders/QMetaObjectBuilder.h"
 #include <QDir>
 #include <QFileInfo>
 #include <andromeda/EmbeddedScript.h>
 #include <andromeda/Engine.h>
 #include <andromeda/Error.h>
+#include <andromeda/meta-types/MetaQObject.h>
 
 namespace Andromeda
 {
@@ -16,8 +16,7 @@ AndromedaModule::AndromedaModule(Engine &engine)
 
 QJSValue AndromedaModule::create(Engine &engine)
 {
-    auto *self = new AndromedaModule(engine);
-    auto jsSelf = QMetaObjectBuilder::create<AndromedaModule>().patchInstance(self, engine);
+    auto self = engine.metaQObject<AndromedaModule>().createJsInstance(engine);
 
     const auto patchFunc = engine.evaluate(ANDROMEDA_EMBEDDED_SCRIPT(R"(
         self => {
@@ -36,9 +35,9 @@ QJSValue AndromedaModule::create(Engine &engine)
             };
         }
     )"));
-    engine.call(patchFunc, {jsSelf});
+    engine.call(patchFunc, {self});
 
-    return jsSelf;
+    return self;
 }
 
 QJSValue AndromedaModule::js_currentFile(QString stackTrace)

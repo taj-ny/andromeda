@@ -4,7 +4,8 @@
 #include <QMetaEnum>
 #include <QObject>
 #include <andromeda/andromeda_export.h>
-#include <memory>
+#include <andromeda/meta-types/MetaQGadgetT.h>
+#include <andromeda/meta-types/MetaQObjectT.h>
 
 namespace Andromeda
 {
@@ -37,6 +38,17 @@ public:
      * @throws Error A module with the specified name has already been registered.
      */
     void registerBuiltinModule(QString name, QObject *value, std::optional<QString> owner = {});
+
+    template<typename T>
+    MetaQGadgetT<T> metaQGadget()
+    {
+        return metaQGadget(T::staticMetaObject);
+    }
+    template<typename T>
+    MetaQObjectT<T> metaQObject()
+    {
+        return metaQObject(T::staticMetaObject);
+    }
 
     /**
      * Supports CommonJS modules.
@@ -99,10 +111,16 @@ Q_SIGNALS:
     void unhandledError(const Error &error);
 
 private:
+    MetaQGadget *metaQGadget(QMetaObject qMetaObject, QMetaType metaType);
+    MetaQObject *metaQObject(QMetaObject qMetaObject, QMetaType metaType);
+
     QJSEngine m_engine;
     std::map<QString, BuiltinModule> m_builtinModules;
     std::map<QString, QJSValue> m_commonJsModules;
     std::map<QString, QJSValue> m_cachedScripts;
+
+    std::map<QString, MetaQGadget *> m_metaQGadgets;
+    std::map<QString, MetaQObject *> m_metaQObjects;
 };
 
 }

@@ -48,6 +48,9 @@ target_sources(Andromeda
         src/extensions/LoadedExtension.cpp
         src/extensions/LoadedPluginExtension.cpp
         src/extensions/LoadedScriptExtension.cpp
+        src/meta-types/MetaObject.cpp
+        src/meta-types/MetaQGadget.cpp
+        src/meta-types/MetaQObject.cpp
         src/modules/AndromedaModule.cpp
         src/plugins/runtime/RuntimePluginInitEvent.cpp
         src/plugins/PluginPreInitEvent.cpp
@@ -58,7 +61,6 @@ target_sources(Andromeda
         src/scripts/JsLoadedExtension.cpp
         src/scripts/ScriptPreInitEvent.cpp
         src/signals/Signal.cpp
-        src/type-builders/QMetaObjectBuilder.cpp
         src/EmbeddedScript.cpp
         src/Engine.cpp
         src/Error.cpp
@@ -76,6 +78,11 @@ target_sources(Andromeda
             include/andromeda/extensions/LoadedExtension.h
             include/andromeda/extensions/LoadedPluginExtension.h
             include/andromeda/extensions/LoadedScriptExtension.h
+            include/andromeda/meta-types/MetaObject.h
+            include/andromeda/meta-types/MetaQGadget.h
+            include/andromeda/meta-types/MetaQGadgetT.h
+            include/andromeda/meta-types/MetaQObject.h
+            include/andromeda/meta-types/MetaQObjectT.h
             include/andromeda/plugins/runtime/RuntimePlugin.h
             include/andromeda/plugins/runtime/RuntimePluginInitEvent.h
             include/andromeda/plugins/Plugin.h
@@ -86,7 +93,6 @@ target_sources(Andromeda
             include/andromeda/plugins/PluginUnloadEvent.h
             include/andromeda/promises/Promises.h
             include/andromeda/signals/Signal.h
-            include/andromeda/type-builders/QMetaObjectBuilder.h
             include/andromeda/EmbeddedScript.h
             include/andromeda/Engine.h
             include/andromeda/Error.h

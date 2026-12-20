@@ -1,4 +1,3 @@
-#include "andromeda/type-builders/QMetaObjectBuilder.h"
 #include "modules/AndromedaModule.h"
 #include <QFile>
 #include <QTimer>
@@ -182,6 +181,28 @@ QJSValue Engine::catchCallWithInstance(QJSValue function, QJSValue instance, QJS
     } catch (const Error &e) {
         return e.value();
     }
+}
+
+MetaQGadget *Engine::metaQGadget(QMetaObject qMetaObject, QMetaType metaType)
+{
+    const auto metaTypeName = metaType.name();
+    if (!m_metaQGadgets.contains(metaTypeName)) {
+        auto *gadget = new MetaQGadget(qMetaObject, *this);
+        gadget->setParent(this);
+        m_metaQGadgets[metaTypeName] = gadget;
+    }
+    return m_metaQGadgets[metaTypeName];
+}
+
+MetaQObject *Engine::metaQObject(QMetaObject qMetaObject, QMetaType metaType)
+{
+    const auto metaTypeName = metaType.name();
+    if (!m_metaQObjects.contains(metaTypeName)) {
+        auto *object = new MetaQObject(qMetaObject, *this);
+        object->setParent(this);
+        m_metaQObjects[metaTypeName] = object;
+    }
+    return m_metaQObjects[metaTypeName];
 }
 
 QJSValue Engine::delay(int32_t value)

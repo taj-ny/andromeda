@@ -7,12 +7,15 @@ namespace Andromeda
 {
 
 class Engine;
+class MetaQObject;
 
 class AndromedaModule : public QObject
 {
     Q_OBJECT
 
 public:
+    AndromedaModule(Engine &engine);
+
     static QJSValue create(Engine &engine);
 
     Q_INVOKABLE QJSValue js_currentFile(QString stackTrace);
@@ -22,8 +25,6 @@ public:
     Q_INVOKABLE QJSValue js_require(QString module, QString currentFile = {});
 
 private:
-    AndromedaModule(Engine &engine);
-
     Engine &m_engine;
 };
 

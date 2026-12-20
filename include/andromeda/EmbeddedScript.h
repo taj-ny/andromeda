@@ -3,9 +3,9 @@
 #include <QString>
 #include <andromeda/andromeda_export.h>
 
-#define ANDROMEDA_EMBEDDED_SCRIPT(script)              \
-    ([line = __LINE__]() {                             \
-        return EmbeddedScript(script, __FILE__, line); \
+#define ANDROMEDA_EMBEDDED_SCRIPT(script)                         \
+    ([line = __LINE__]() {                                        \
+        return Andromeda::EmbeddedScript(script, __FILE__, line); \
     })()
 
 namespace Andromeda

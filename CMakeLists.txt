@@ -49,6 +49,7 @@ target_sources(Andromeda
         src/extensions/LoadedPluginExtension.cpp
         src/extensions/LoadedScriptExtension.cpp
         src/meta-types/MetaObject.cpp
+        src/meta-types/MetaQEnum.cpp
         src/meta-types/MetaQGadget.cpp
         src/meta-types/MetaQObject.cpp
         src/modules/AndromedaModule.cpp
@@ -79,6 +80,7 @@ target_sources(Andromeda
             include/andromeda/extensions/LoadedPluginExtension.h
             include/andromeda/extensions/LoadedScriptExtension.h
             include/andromeda/meta-types/MetaObject.h
+            include/andromeda/meta-types/MetaQEnum.h
             include/andromeda/meta-types/MetaQGadget.h
             include/andromeda/meta-types/MetaQGadgetT.h
             include/andromeda/meta-types/MetaQObject.h

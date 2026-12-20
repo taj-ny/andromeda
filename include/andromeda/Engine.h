@@ -13,6 +13,7 @@ namespace Andromeda
 class AndromedaModule;
 class EmbeddedScript;
 class Error;
+class MetaQEnum;
 
 struct BuiltinModule;
 
@@ -40,14 +41,19 @@ public:
     void registerBuiltinModule(QString name, QObject *value, std::optional<QString> owner = {});
 
     template<typename T>
+    MetaQEnum &metaQEnum()
+    {
+        return *metaQEnum(QMetaEnum::fromType<T>());
+    }
+    template<typename T>
     MetaQGadgetT<T> metaQGadget()
     {
-        return metaQGadget(T::staticMetaObject);
+        return metaQGadget(T::staticMetaObject, QMetaType::fromType<T>());
     }
     template<typename T>
     MetaQObjectT<T> metaQObject()
     {
-        return metaQObject(T::staticMetaObject);
+        return metaQObject(T::staticMetaObject, QMetaType::fromType<T>());
     }
 
     /**
@@ -111,14 +117,16 @@ Q_SIGNALS:
     void unhandledError(const Error &error);
 
 private:
-    MetaQGadget *metaQGadget(QMetaObject qMetaObject, QMetaType metaType);
-    MetaQObject *metaQObject(QMetaObject qMetaObject, QMetaType metaType);
+    MetaQEnum *metaQEnum(QMetaEnum qMetaEnum);
+    MetaQGadget *metaQGadget(const QMetaObject &qMetaObject, QMetaType metaType);
+    MetaQObject *metaQObject(const QMetaObject &qMetaObject, QMetaType metaType);
 
     QJSEngine m_engine;
     std::map<QString, BuiltinModule> m_builtinModules;
     std::map<QString, QJSValue> m_commonJsModules;
     std::map<QString, QJSValue> m_cachedScripts;
 
+    std::map<QString, MetaQEnum *> m_metaEnums;
     std::map<QString, MetaQGadget *> m_metaQGadgets;
     std::map<QString, MetaQObject *> m_metaQObjects;
 };

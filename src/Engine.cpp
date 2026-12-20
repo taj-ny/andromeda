@@ -4,6 +4,7 @@
 #include <andromeda/EmbeddedScript.h>
 #include <andromeda/Engine.h>
 #include <andromeda/Error.h>
+#include <andromeda/meta-types/MetaQEnum.h>
 #include <andromeda/promises/Promises.h>
 #include <qjsvalue.h>
 
@@ -183,26 +184,37 @@ QJSValue Engine::catchCallWithInstance(QJSValue function, QJSValue instance, QJS
     }
 }
 
-MetaQGadget *Engine::metaQGadget(QMetaObject qMetaObject, QMetaType metaType)
+MetaQEnum *Engine::metaQEnum(QMetaEnum qMetaEnum)
 {
-    const auto metaTypeName = metaType.name();
-    if (!m_metaQGadgets.contains(metaTypeName)) {
-        auto *gadget = new MetaQGadget(qMetaObject, *this);
-        gadget->setParent(this);
-        m_metaQGadgets[metaTypeName] = gadget;
+    const auto name = qMetaEnum.name();
+    if (!m_metaEnums.contains(name)) {
+        auto *metaEnum = new MetaQEnum(qMetaEnum, *this);
+        metaEnum->setParent(this);
+        m_metaEnums[name] = metaEnum;
     }
-    return m_metaQGadgets[metaTypeName];
+    return m_metaEnums[name];
 }
 
-MetaQObject *Engine::metaQObject(QMetaObject qMetaObject, QMetaType metaType)
+MetaQGadget *Engine::metaQGadget(const QMetaObject &qMetaObject, QMetaType metaType)
 {
-    const auto metaTypeName = metaType.name();
-    if (!m_metaQObjects.contains(metaTypeName)) {
-        auto *object = new MetaQObject(qMetaObject, *this);
-        object->setParent(this);
-        m_metaQObjects[metaTypeName] = object;
+    const auto name = metaType.name();
+    if (!m_metaQGadgets.contains(name)) {
+        auto *metaGadget = new MetaQGadget(qMetaObject, *this);
+        metaGadget->setParent(this);
+        m_metaQGadgets[name] = metaGadget;
     }
-    return m_metaQObjects[metaTypeName];
+    return m_metaQGadgets[name];
+}
+
+MetaQObject *Engine::metaQObject(const QMetaObject &qMetaObject, QMetaType metaType)
+{
+    const auto name = metaType.name();
+    if (!m_metaQObjects.contains(name)) {
+        auto *metaObject = new MetaQObject(qMetaObject, *this);
+        metaObject->setParent(this);
+        m_metaQObjects[name] = metaObject;
+    }
+    return m_metaQObjects[name];
 }
 
 QJSValue Engine::delay(int32_t value)

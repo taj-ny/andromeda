@@ -17,7 +17,7 @@ class ANDROMEDA_EXPORT MetaQObject : public MetaObject
     Q_OBJECT
 
 public:
-    MetaQObject(QMetaObject metaObject, Engine &engine);
+    MetaQObject(const QMetaObject &metaObject, Engine &engine);
 
     QJSValue qObjectToJsValue(QObject *instance);
     QObject *jsValueToQObject(QJSValue value);

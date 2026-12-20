@@ -16,7 +16,7 @@ class ANDROMEDA_EXPORT MetaQGadget : public MetaObject
     Q_OBJECT
 
 public:
-    MetaQGadget(QMetaObject metaObject, Engine &engine);
+    MetaQGadget(const QMetaObject &metaObject, Engine &engine);
 
 private:
     Engine &m_engine;

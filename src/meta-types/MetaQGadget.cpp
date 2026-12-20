@@ -6,7 +6,7 @@
 namespace Andromeda
 {
 
-MetaQGadget::MetaQGadget(QMetaObject metaObject, Engine &engine)
+MetaQGadget::MetaQGadget(const QMetaObject &metaObject, Engine &engine)
     : MetaObject(metaObject, engine)
     , m_engine(engine)
 {

@@ -19,7 +19,7 @@ public:
     QJSValue jsValue();
 
 protected:
-    MetaObject(QMetaObject metaObject, Engine &engine);
+    MetaObject(const QMetaObject &metaObject, Engine &engine);
 
     bool allConstructorsHaveEngineParam();
     void setCustomConstructor(QJSValue value) { m_customConstructor = value; }
@@ -32,7 +32,7 @@ protected:
 private:
     void wrapVariadicMethods();
 
-    QMetaObject m_qMetaObject;
+    const QMetaObject &m_qMetaObject;
     QJSValue m_jsQMetaObject;
 
     QJSValue m_customConstructor;

@@ -7,7 +7,7 @@
 namespace Andromeda
 {
 
-MetaObject::MetaObject(QMetaObject metaObject, Engine &engine)
+MetaObject::MetaObject(const QMetaObject &metaObject, Engine &engine)
     : m_qMetaObject(metaObject)
     , m_jsQMetaObject(engine.qtEngine().newQMetaObject(&metaObject))
     , m_engine(engine)

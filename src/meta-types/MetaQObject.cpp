@@ -18,7 +18,7 @@ MetaQObject::MetaQObject(const QMetaObject &metaObject, Engine &engine)
                 }
 
                 const instance = new qMetaObject(...args);
-                metaObject.registerNewInstance(instance, instance);
+                metaObject.registerInstance(instance, instance);
                 return instance;
             };
         };

@@ -79,6 +79,7 @@ target_sources(Andromeda
             include/andromeda/extensions/LoadedExtension.h
             include/andromeda/extensions/LoadedPluginExtension.h
             include/andromeda/extensions/LoadedScriptExtension.h
+            include/andromeda/memory/CopyOnDeleteRef.h
             include/andromeda/meta-types/MetaObject.h
             include/andromeda/meta-types/MetaQEnum.h
             include/andromeda/meta-types/MetaQGadget.h

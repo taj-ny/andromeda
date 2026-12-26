@@ -11,20 +11,14 @@ ExtensionMetadata::ExtensionMetadata(QString id)
 
 ExtensionMetadata::ExtensionMetadata(QJsonObject json)
 {
-    if (const auto id = json["id"]; !id.isUndefined()) {
-        m_id = id.toString();
-    }
-    if (const auto file = json["file"]; !file.isUndefined()) {
-        m_file = file.toString();
-    }
-    if (const auto dependencies = json["dependencies"]; !dependencies.isUndefined()) {
-        if (!dependencies.isArray()) {
-            // TODO
-            return;
-        }
+    // TODO error handling
+    m_id = json["id"].toString();
+    m_file = json["file"].toString();
 
-        for (const auto &dependency : dependencies.toArray()) {
-            m_dependencies.push_back(dependency.toString());
+    if (const auto dependencies = json["dependencies"]; !dependencies.isUndefined()) {
+        for (const auto dependency : dependencies.toArray()) {
+            const auto dependencyObject = dependency.toObject();
+            m_dependencies.push_back(dependencyObject["id"].toString());
         }
     }
 }

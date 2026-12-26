@@ -101,6 +101,10 @@ QFuture<void> ExtensionManager::executeLoadPhase()
                 return metadata.id() == id;
             });
             if (metadataIt == allExtensions.end()) {
+                if (!data.required) {
+                    continue;
+                }
+
                 auto quotedDependants = data.dependants;
                 quotedDependants.replaceInStrings("^(.*)$", "'\\1'");
                 addMessageException(QString("Not found but is a required dependency of [%1].").arg(quotedDependants.join(", ")));

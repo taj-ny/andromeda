@@ -5,15 +5,10 @@ namespace Andromeda
 {
 
 MetaQEnum::MetaQEnum(QMetaEnum qMetaEnum, Engine &engine)
-    : m_engine(engine)
-    , m_jsValue(engine.qtEngine().newObject())
+    : MetaEnum(engine)
 {
     for (int i = 0; i < qMetaEnum.keyCount(); i++) {
-        const auto key = qMetaEnum.key(i);
-        const auto value = qMetaEnum.value(i);
-
-        m_jsValue.setProperty(key, value);
-        m_jsValue.setProperty(value, key);
+        addEntry(qMetaEnum.key(i), qMetaEnum.value(i));
     }
 }
 

@@ -13,6 +13,7 @@ namespace Andromeda
 class AndromedaModule;
 class EmbeddedScript;
 class Error;
+class MetaEnum;
 class MetaQEnum;
 
 struct BuiltinModule;
@@ -40,6 +41,7 @@ public:
      */
     void registerBuiltinModule(QString name, QObject *value, std::optional<QString> owner = {});
 
+    MetaEnum &metaEnum(QString name);
     template<typename T>
     MetaQEnum &metaQEnum()
     {
@@ -126,7 +128,8 @@ private:
     std::map<QString, QJSValue> m_commonJsModules;
     std::map<QString, QJSValue> m_cachedScripts;
 
-    std::map<QString, MetaQEnum *> m_metaEnums;
+    std::map<QString, MetaEnum *> m_metaEnums;
+    std::map<QString, MetaQEnum *> m_metaQEnums;
     std::map<QString, MetaQGadget *> m_metaQGadgets;
     std::map<QString, MetaQObject *> m_metaQObjects;
 };

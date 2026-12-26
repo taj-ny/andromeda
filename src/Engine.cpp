@@ -4,9 +4,9 @@
 #include <andromeda/EmbeddedScript.h>
 #include <andromeda/Engine.h>
 #include <andromeda/Error.h>
+#include <andromeda/meta-types/MetaEnum.h>
 #include <andromeda/meta-types/MetaQEnum.h>
 #include <andromeda/promises/Promises.h>
-#include <qjsvalue.h>
 
 namespace Andromeda
 {
@@ -184,15 +184,25 @@ QJSValue Engine::catchCallWithInstance(QJSValue function, QJSValue instance, QJS
     }
 }
 
-MetaQEnum *Engine::metaQEnum(QMetaEnum qMetaEnum)
+MetaEnum &Engine::metaEnum(QString name)
 {
-    const auto name = qMetaEnum.name();
     if (!m_metaEnums.contains(name)) {
-        auto *metaEnum = new MetaQEnum(qMetaEnum, *this);
+        auto *metaEnum = new MetaEnum(*this);
         metaEnum->setParent(this);
         m_metaEnums[name] = metaEnum;
     }
-    return m_metaEnums[name];
+    return *m_metaEnums[name];
+}
+
+MetaQEnum *Engine::metaQEnum(QMetaEnum qMetaEnum)
+{
+    const auto name = qMetaEnum.name();
+    if (!m_metaQEnums.contains(name)) {
+        auto *metaEnum = new MetaQEnum(qMetaEnum, *this);
+        metaEnum->setParent(this);
+        m_metaQEnums[name] = metaEnum;
+    }
+    return m_metaQEnums[name];
 }
 
 MetaQGadget *Engine::metaQGadget(const QMetaObject &qMetaObject, QMetaType metaType)
